@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUARIDA DRACONICA | Panel de Torneo Especial</title>
+    <!-- Tipografías oficiales de Guarida Draconica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #050014;
+            --bg-panel: #12002a;
+            --bg-card: #1a0038;
+            --rojo: #ff0033;
+            --cian: #00e5ff;
+            --naranja: #ff9a00;
+            --borde: rgba(255, 0, 51, 0.35);
+            --borde-cian: rgba(0, 229, 255, 0.35);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(255, 0, 51, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(123, 0, 255, 0.14) 0%, transparent 50%);
+            color: #f3f0ff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .panel-draconico {
+            background: linear-gradient(145deg, rgba(18, 0, 42, 0.94), rgba(10, 0, 26, 0.97));
+            border: 1px solid var(--borde);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 0, 51, 0.05);
+            backdrop-filter: blur(8px);
+        }
+
+        .panel-cian {
+            background: linear-gradient(145deg, rgba(18, 0, 42, 0.94), rgba(8, 12, 36, 0.97));
+            border: 1px solid var(--borde-cian);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 229, 255, 0.05);
+        }
+
+        .glow-rojo {
+            text-shadow: 0 0 14px rgba(255, 0, 51, 0.75);
+        }
+
+        .glow-cian {
+            text-shadow: 0 0 14px rgba(0, 229, 255, 0.75);
+        }
+
+        .btn-draconico {
+            background: linear-gradient(135deg, #ff0033, #b80024);
+            border: 1px solid #ff4d70;
+            box-shadow: 0 0 16px rgba(255, 0, 51, 0.45);
+            transition: all 0.2s ease;
+        }
+
+        .btn-draconico:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(255, 0, 51, 0.8);
+            filter: brightness(1.1);
+        }
+
+        .btn-draconico:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-cian {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 140, 255, 0.25));
+            border: 1px solid var(--cian);
+            color: #00e5ff;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-cian:hover:not(:disabled) {
+            background: var(--cian);
+            color: #050014;
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .slot-box {
+            background: radial-gradient(circle at center, #24004d 0%, #09001a 100%);
+            border: 2px solid var(--cian);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.25), inset 0 0 25px rgba(0, 0, 0, 0.85);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-box.girando {
+            border-color: var(--naranja);
+            box-shadow: 0 0 32px rgba(255, 154, 0, 0.6), inset 0 0 25px rgba(255, 154, 0, 0.2);
+            animation: pulsoSlot 0.15s infinite alternate;
+        }
+
+        .slot-box.ganador {
+            border-color: var(--rojo);
+            box-shadow: 0 0 35px rgba(255, 0, 51, 0.75), inset 0 0 25px rgba(255, 0, 51, 0.25);
+        }
+
+        @keyframes pulsoSlot {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
+
+        .vs-badge {
+            background: linear-gradient(135deg, #ff0033, #ff9a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(255, 0, 51, 0.7));
+        }
+
+        /* Estilos del Bracket */
+        .bracket-wrapper {
+            display: flex;
+            gap: 2.5rem;
+            overflow-x: auto;
+            padding: 1rem 0.5rem 1.5rem 0.5rem;
+            align-items: stretch;
+        }
+
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+            min-width: 245px;
+            flex-shrink: 0;
+        }
+
+        .bracket-matches {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            flex: 1;
+            gap: 1.25rem;
+        }
+
+        .bracket-match {
+            background: linear-gradient(145deg, #120029, #090016);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 0.85rem;
+            position: relative;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .bracket-match:hover {
+            border-color: rgba(0, 229, 255, 0.6);
+        }
+
+        .bracket-match.finalizado {
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .bracket-player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+            border-radius: 0.75rem;
+        }
+
+        .bracket-player:hover:not(.disabled) {
+            background: rgba(0, 229, 255, 0.12);
+        }
+
+        .bracket-player.ganador {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.05));
+            color: #6ee7b7;
+        }
+
+        .bracket-player.perdedor {
+            opacity: 0.45;
+            text-decoration: line-through;
+        }
+
+        .bracket-player.disabled {
+            cursor: default;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080018;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3d0075;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff0033;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#ff0033] selection:text-white">
+
+    <!-- ══ TOAST DE NOTIFICACIONES ══════════════════════════════════════════ -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ══ MODAL GUÍA SQL SUPABASE ══════════════════════════════════════════ -->
+    <div id="modalSql" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="panel-draconico rounded-2xl max-w-2xl w-full p-6 relative border-2 border-[#00e5ff]/50 max-h-[90vh] overflow-y-auto">
+            <button id="cerrarModalSql" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#ff0033] text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-[#00e5ff]/20 border border-[#00e5ff] flex items-center justify-center text-[#00e5ff]">
+                    <i class="fa-solid fa-database text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-orbitron tracking-widest text-[#00e5ff] uppercase">Solución al Error 42501 (Permisos)</span>
+                    <h3 class="text-xl font-orbitron font-bold text-white">Conceder privilegios en <span class="text-[#ff0033]">Supabase</span></h3>
+                </div>
+            </div>
+
+            <p class="text-sm text-gray-300 leading-relaxed mb-4">
+                El error <code class="text-[#ff0033]">permission denied for table perfiles</code> ocurre porque el rol público (<code class="text-[#00e5ff]">anon</code>) de Supabase no tiene permiso de lectura en tu tabla. Ejecuta este comando SQL en el <strong>SQL Editor</strong> de tu proyecto Supabase para solucionarlo:
+            </p>
+
+            <div class="space-y-4 text-sm">
+                <div class="bg-[#09001a] border border-purple-900/70 rounded-xl p-4">
+                    <p class="font-bold text-[#ff9a00] mb-1">Copia y ejecuta este comando SQL en Supabase:</p>
+                    <div class="relative">
+                        <pre id="codigoSql" class="bg-black/80 text-[#00e5ff] p-3 rounded-lg text-xs overflow-x-auto border border-[#00e5ff]/30 font-mono leading-relaxed">-- 1. Dar privilegios al rol anon para consultar la tabla perfiles
+GRANT SELECT, UPDATE ON public.perfiles TO anon;
+
+-- 2. Asegurarse de que la columna de inscripción exista
+ALTER TABLE public.perfiles ADD COLUMN IF NOT EXISTS inscrito_torneo boolean DEFAULT false;</pre>
+                        <button id="btnCopiarSql" class="mt-2 px-3 py-1.5 rounded-lg bg-[#00e5ff]/20 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copiar código SQL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ MODAL CONFIGURACIÓN SUPABASE ══════════════════════════════════════ -->
+    <div id="modalConfig" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="panel-draconico rounded-2xl max-w-lg w-full p-6 relative border border-[#ff0033]/60">
+            <button id="cerrarModalConfig" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#ff0033] text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 class="text-xl font-orbitron font-bold text-white mb-1">
+                <i class="fa-solid fa-plug text-[#00e5ff] mr-2"></i>Conexión <span class="text-[#ff0033]">Supabase</span>
+            </h3>
+            <p class="text-xs text-gray-400 mb-4">Conecta esta app con la base de datos de Guarida Draconica.</p>
+
+            <form id="formSupabase" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">Supabase URL</label>
+                    <input type="url" id="inputSbUrl" placeholder="https://tu-proyecto.supabase.co" class="w-full bg-[#080018] border border-purple-800 focus:border-[#00e5ff] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">Supabase Anon Key</label>
+                    <input type="password" id="inputSbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-[#080018] border border-purple-800 focus:border-[#00e5ff] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">Tabla de Usuarios</label>
+                        <input type="text" id="inputSbTabla" value="perfiles" placeholder="perfiles" class="w-full bg-[#080018] border border-purple-800 focus:border-[#00e5ff] rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">Columna Nombre</label>
+                        <input type="text" id="inputSbColNombre" value="usuario" placeholder="usuario" class="w-full bg-[#080018] border border-purple-800 focus:border-[#00e5ff] rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap gap-2 justify-between items-center">
+                    <button type="button" id="btnModoDemo" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gray-200 transition">
+                        <i class="fa-solid fa-flask mr-1 text-[#ff9a00]"></i> Volver a Modo Simulador
+                    </button>
+                    <button type="submit" class="btn-draconico px-5 py-2.5 rounded-xl text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Conectar y Sincronizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══ NAVBAR SUPERIOR ══════════════════════════════════════════════════ -->
+    <header class="sticky top-0 z-40 bg-[#050014]/90 backdrop-blur-md border-b border-[#ff0033]/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff0033] to-[#6a00ff] flex items-center justify-center shadow-lg shadow-[#ff0033]/30">
+                    <i class="fa-solid fa-dragon text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-orbitron font-black text-base sm:text-xl tracking-wider text-white leading-none">
+                        GUARIDA <span class="text-[#ff0033] glow-rojo">DRACONICA</span>
+                    </h1>
+                    <p class="text-[11px] font-semibold tracking-widest text-[#00e5ff] uppercase mt-0.5">
+                        App de Torneo Especial • MRL & Duelos
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="badgeConexion" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff9a00]/15 border border-[#ff9a00]/50 text-[#ff9a00] text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-[#ff9a00] animate-ping"></span>
+                    <span id="textoConexion">MODO SIMULADOR EN VIVO</span>
+                </div>
+
+                <button id="btnSonido" title="Activar/Silenciar efectos de sonido" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[#00e5ff] flex items-center justify-center transition">
+                    <i class="fa-solid fa-volume-high" id="iconoSonido"></i>
+                </button>
+
+                <button id="btnAbrirConfig" class="btn-cian px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-plug"></i>
+                    <span>Conectar Web</span>
+                </button>
+
+                <a id="btnSalirPanel" href="admin.html" title="Volver al Centro de mando" class="px-3.5 py-2 rounded-xl bg-[#ff0033]/20 hover:bg-[#ff0033] border border-[#ff0033]/50 text-[#ff0033] hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Salir</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══ CONTENIDO PRINCIPAL ══════════════════════════════════════════════ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- BANNER DE AVISO DE PERMISOS SI HAY ERROR -->
+        <div id="bannerErrorSupabase" class="hidden panel-draconico border-2 border-[#ff0033] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#ff0033]/20 border border-[#ff0033] flex items-center justify-center text-[#ff0033] shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <p class="font-orbitron font-bold text-white text-sm">Error de Permisos en Supabase (42501)</p>
+                    <p class="text-xs text-gray-300">La tabla <code class="text-[#ff0033]">perfiles</code> bloquea el acceso público. Haz clic en el botón para ver cómo solucionarlo o vuelve al modo simulador.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnVerAyudaSql" class="btn-draconico px-3 py-2 rounded-xl text-xs font-bold text-white">Ver SQL de Permisos</button>
+                <button id="btnVolverDemoRapido" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gray-200">Usar Simulador</button>
+            </div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="panel-draconico rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-purple-900/50 border border-purple-500/40 flex items-center justify-center text-purple-300 text-xl shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Total Web</p>
+                    <p id="statTotal" class="font-orbitron text-2xl font-black text-white">0</p>
+                </div>
+            </div>
+
+            <div class="panel-draconico rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#ff9a00]/15 border border-[#ff9a00]/40 flex items-center justify-center text-[#ff9a00] text-xl shrink-0">
+                    <i class="fa-solid fa-user-clock"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Sin Inscribir</p>
+                    <p id="statNoInscritos" class="font-orbitron text-2xl font-black text-[#ff9a00]">0</p>
+                </div>
+            </div>
+
+            <div class="panel-cian rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#00e5ff]/15 border border-[#00e5ff]/50 flex items-center justify-center text-[#00e5ff] text-xl shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Lista Especial</p>
+                    <p id="statInscritos" class="font-orbitron text-2xl font-black text-[#00e5ff] glow-cian">0</p>
+                </div>
+            </div>
+
+            <div class="panel-draconico rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#ff0033]/20 border border-[#ff0033]/50 flex items-center justify-center text-[#ff0033] text-xl shrink-0">
+                    <i class="fa-solid fa-swords"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Duelos Activos</p>
+                    <p id="statDuelos" class="font-orbitron text-2xl font-black text-[#ff0033] glow-rojo">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE BÚSQUEDA Y ACCIONES -->
+        <section class="panel-draconico rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" id="inputBuscarJugador" placeholder="Buscar usuario registrado en Guarida Draconica..." class="w-full bg-[#080018] border border-purple-800/80 focus:border-[#00e5ff] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white outline-none transition">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnSimularRegistro" class="px-3.5 py-2.5 rounded-xl bg-[#ff9a00]/20 hover:bg-[#ff9a00] text-[#ff9a00] hover:text-black border border-[#ff9a00]/50 text-xs font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Simular Registro Web
+                </button>
+                <button id="btnRefrescar" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate" id="iconoRefrescar"></i> Sincronizar
+                </button>
+            </div>
+        </section>
+
+        <!-- LISTAS DE JUGADORES -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="panel-draconico rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-purple-900/70">
+                    <div>
+                        <span class="text-[11px] font-orbitron tracking-widest text-[#ff9a00] uppercase">Base de datos Web</span>
+                        <h2 class="font-orbitron text-lg font-bold text-white">
+                            Registrados <span class="text-gray-400 text-sm font-normal">(No inscritos)</span>
+                        </h2>
+                    </div>
+                    <span id="badgeCountNoInscritos" class="px-3 py-1 rounded-full bg-[#ff9a00]/20 border border-[#ff9a00]/40 text-[#ff9a00] font-orbitron text-xs font-bold">0</span>
+                </div>
+                <div id="listaNoInscritos" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 flex-1"></div>
+            </div>
+
+            <div class="panel-cian rounded-2xl p-5 flex flex-col relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#00e5ff]/25">
+                    <div>
+                        <span class="text-[11px] font-orbitron tracking-widest text-[#00e5ff] uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-crown text-[#ff9a00]"></i> Listos para el sorteo
+                        </span>
+                        <h2 class="font-orbitron text-lg font-bold text-white">
+                            Lista Especial <span class="text-[#00e5ff]">del Torneo</span>
+                        </h2>
+                    </div>
+                    <span id="badgeCountInscritos" class="px-3 py-1 rounded-full bg-[#00e5ff]/20 border border-[#00e5ff]/50 text-[#00e5ff] font-orbitron text-xs font-bold">0</span>
+                </div>
+                <div id="listaInscritos" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 flex-1"></div>
+            </div>
+        </section>
+
+        <!-- ARENA DE SORTEO -->
+        <section class="panel-draconico rounded-2xl p-5 sm:p-7 border-2 border-[#ff0033]/50 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-purple-900/70">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-orbitron tracking-widest text-[#ff0033] uppercase mb-1">
+                        <i class="fa-solid fa-fire"></i> DÍA DEL TORNEO • SISTEMA DE EMPAREJAMIENTO
+                    </span>
+                    <h2 class="font-orbitron text-2xl sm:text-3xl font-black text-white">
+                        ARENA DE <span class="text-[#ff0033] glow-rojo">SORTEO</span>
+                    </h2>
+                </div>
+
+                <div class="flex bg-[#080018] p-1 rounded-xl border border-purple-800/80 self-start">
+                    <button id="tabModoRuleta" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#ff0033] text-white shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-dice"></i> Ruleta 1 vs 1
+                    </button>
+                    <button id="tabModoLlaves" class="px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap"></i> Sorteo Masivo
+                    </button>
+                </div>
+            </div>
+
+            <div id="vistaRuleta" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-orbitron uppercase tracking-wider text-[#00e5ff]">
+                            1. Jugador A (Retador)
+                        </label>
+                        <select id="selectJugadorA" class="w-full bg-[#080018] border border-[#00e5ff]/50 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white outline-none focus:border-[#00e5ff]">
+                            <option value="__RANDOM__">🎲 Elegir también al azar</option>
+                        </select>
+                        <div id="slotJugadorA" class="slot-box rounded-2xl p-5 text-center min-h-[115px] flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-orbitron uppercase tracking-widest text-gray-400 mb-1">RINCÓN DRACÓNICO</span>
+                            <p id="nombreSlotA" class="font-orbitron text-lg sm:text-xl font-black text-white truncate max-w-full">???</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center py-2">
+                        <span class="font-orbitron text-4xl sm:text-5xl font-black vs-badge italic select-none">VS</span>
+                        <label class="mt-3 inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer select-none">
+                            <input type="checkbox" id="chkExcluirYaSorteados" checked class="accent-[#ff0033] w-4 h-4 rounded">
+                            <span>No repetir jugadores ya emparejados</span>
+                        </label>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-orbitron uppercase tracking-wider text-[#ff0033]">
+                            2. Rival Elegido al Azar
+                        </label>
+                        <div class="bg-[#080018] border border-purple-900/70 rounded-xl px-3.5 py-2.5 text-xs text-gray-400 flex items-center justify-between">
+                            <span>Disponibles en Lista Especial:</span>
+                            <strong id="contadorDisponibles" class="text-[#00e5ff] font-orbitron">0</strong>
+                        </div>
+                        <div id="slotJugadorB" class="slot-box rounded-2xl p-5 text-center min-h-[115px] flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-orbitron uppercase tracking-widest text-gray-400 mb-1">OPONENTE SORTEADO</span>
+                            <p id="nombreSlotB" class="font-orbitron text-lg sm:text-xl font-black text-white truncate max-w-full">???</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button id="btnSortearRival" class="btn-draconico w-full sm:w-auto px-8 py-4 rounded-2xl font-orbitron font-black text-base tracking-wider text-white flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-shuffle text-xl"></i>
+                        <span>SORTEAR ENFRENTAMIENTO</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="vistaLlaves" class="hidden space-y-5">
+                <div class="bg-[#080018] border border-purple-800/60 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <h3 class="font-orbitron font-bold text-white text-base">Generador Automático de Ronda 1 y Bracket</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">
+                            Mezcla aleatoriamente a los <strong id="textoTotalLlaves" class="text-[#00e5ff]">0</strong> jugadores de la Lista Especial y arma el árbol completo del torneo.
+                        </p>
+                    </div>
+                    <button id="btnGenerarTodosDuelos" class="btn-draconico px-6 py-3 rounded-xl font-orbitron font-bold text-sm text-white flex items-center gap-2 shrink-0">
+                        <i class="fa-solid fa-bolt"></i> Generar Bracket Completo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ SECCIÓN UNIFICADA: TARJETAS / BRACKET / HISTORIAL DE DUELOS PASADOS ══ -->
+        <section class="panel-draconico rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-purple-900/70">
+                <div>
+                    <span class="text-[11px] font-orbitron tracking-widest text-[#00e5ff] uppercase">Gestión de Competencia</span>
+                    <h2 class="font-orbitron text-xl font-bold text-white">
+                        Llaves, <span class="text-[#ff0033]">Bracket</span> e <span class="text-[#ff9a00]">Historial</span>
+                    </h2>
+                </div>
+
+                <!-- Pestañas de Vista -->
+                <div class="flex flex-wrap bg-[#080018] p-1 rounded-xl border border-purple-800/80 gap-1 self-start">
+                    <button id="tabVistaTarjetas" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#ff0033] text-white shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check"></i> Duelos Activos (<span id="badgeTabDuelos">0</span>)
+                    </button>
+                    <button id="tabVistaBracket" class="px-3.5 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-diagram-project text-[#00e5ff]"></i> Bracket del Torneo
+                    </button>
+                    <button id="tabVistaHistorial" class="px-3.5 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-[#ff9a00]"></i> Historial (<span id="badgeTabHistorial">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1. VISTA: DUELOS ACTIVOS (TARJETAS) -->
+            <div id="panelVistaTarjetas" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#080018]/80 p-3 rounded-xl border border-purple-900/50">
+                    <p class="text-xs text-gray-400">
+                        <i class="fa-solid fa-circle-info text-[#00e5ff] mr-1"></i>
+                        Haz clic sobre el nombre del vencedor para registrar el resultado y enviarlo al historial.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnSincronizarBracket" class="btn-cian px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-sitemap"></i> Armar Bracket con estos duelos
+                        </button>
+                        <button id="btnCopiarResultados" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copiar Lista
+                        </button>
+                        <button id="btnLimpiarDuelos" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#ff0033]/20 border border-white/10 hover:border-[#ff0033]/50 text-xs font-bold text-gray-300 hover:text-[#ff0033] transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i> Reiniciar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="contenedorDuelos" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 2. VISTA: BRACKET DEL TORNEO -->
+            <div id="panelVistaBracket" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-[#080018]/80 p-3.5 rounded-xl border border-[#00e5ff]/30">
+                    <div class="text-xs text-gray-300">
+                        <span class="font-orbitron font-bold text-[#00e5ff] uppercase mr-2">Árbol Eliminatorio:</span>
+                        Toca un jugador en cualquier ronda para hacerlo avanzar automáticamente a la siguiente fase.
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnGenerarBracketDesdeLista" class="btn-draconico px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i> Nuevo Bracket Aleatorio
+                        </button>
+                        <button id="btnCopiarBracket" class="btn-cian px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copiar Bracket
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Campeón del Torneo -->
+                <div id="bannerCampeonBracket" class="hidden bg-gradient-to-r from-[#2a1500] via-[#3d1f00] to-[#2a1500] border-2 border-[#ff9a00] rounded-2xl p-4 text-center shadow-lg shadow-[#ff9a00]/20">
+                    <p class="text-[11px] font-orbitron tracking-widest text-[#ff9a00] uppercase">🏆 Campeón del Torneo Especial 🏆</p>
+                    <h3 id="nombreCampeonBracket" class="font-orbitron text-2xl sm:text-3xl font-black text-white mt-1 glow-rojo">---</h3>
+                </div>
+
+                <!-- Contenedor Horizontal del Bracket -->
+                <div id="contenedorBracket" class="bracket-wrapper bg-[#060012] border border-purple-900/60 rounded-2xl min-h-[260px]"></div>
+            </div>
+
+            <!-- 3. VISTA: HISTORIAL DE DUELOS PASADOS -->
+            <div id="panelVistaHistorial" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#080018]/80 p-3.5 rounded-xl border border-[#ff9a00]/30">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="text" id="inputBuscarHistorial" placeholder="Filtrar historial por jugador, ronda o ganador..." class="w-full bg-[#050014] border border-purple-800/80 focus:border-[#ff9a00] rounded-lg pl-8 pr-3 py-2 text-xs text-white outline-none">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnCopiarHistorial" class="btn-cian px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copiar Historial
+                        </button>
+                        <button id="btnLimpiarHistorial" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-[#ff0033]/20 border border-white/10 hover:border-[#ff0033]/50 text-xs font-bold text-gray-300 hover:text-[#ff0033] transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i> Borrar Historial
+                        </button>
+                    </div>
+                </div>
+
+                <div id="contenedorHistorial" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-purple-900/50 py-6 mt-10 text-center text-xs text-gray-500">
+        <p class="font-orbitron text-gray-400">GUARIDA <span class="text-[#ff0033]">DRACONICA</span> — Sistema Oficial de Torneos</p>
+        <p class="mt-1">Conectado con tu comunidad Magic Rampage & Tempest United</p>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const state = {
+                modo: 'demo',
+                sbClient: null,
+                config: {
+                    url: '',
+                    key: '',
+                    tabla: 'perfiles',
+                    colNombre: 'usuario',
+                    colInscrito: 'inscrito_torneo'
+                },
+                jugadores: [],
+                duelos: [],
+                bracket: [],       // Array de rondas -> cada ronda es un array de matches
+                historial: [],     // Registro persistente de duelos finalizados
+                busqueda: '',
+                busquedaHistorial: '',
+                sonidoActivo: true,
+                sorteando: false
+            };
+
+            const JUGADORES_DEMO_INICIALES = [
+                { id: 'u1', usuario: 'ShadowDragon_BO', inscrito_torneo: true, fecha: 'Hace 2h' },
+                { id: 'u2', usuario: 'Pepito_Perez23', inscrito_torneo: true, fecha: 'Hace 3h' },
+                { id: 'u3', usuario: 'Noctusombra', inscrito_torneo: true, fecha: 'Hace 5h' },
+                { id: 'u4', usuario: 'RampagerKing', inscrito_torneo: true, fecha: 'Ayer' },
+                { id: 'u5', usuario: 'CrimsonViper', inscrito_torneo: true, fecha: 'Ayer' },
+                { id: 'u6', usuario: 'TempestSlayer', inscrito_torneo: true, fecha: 'Ayer' },
+                { id: 'u7', usuario: 'Ghostwalker_X', inscrito_torneo: true, fecha: 'Ayer' },
+                { id: 'u8', usuario: 'KNK_Valkiria', inscrito_torneo: true, fecha: 'Hace 10m' },
+                { id: 'u9', usuario: 'DarkPaladin99', inscrito_torneo: false, fecha: 'Hace 25m' },
+                { id: 'u10', usuario: 'MagoCeniza_YT', inscrito_torneo: false, fecha: 'Hace 1h' }
+            ];
+
+            const NOMBRES_ALEATORIOS_SIM = [
+                'DracoFury77', 'SombraRoja_SC', 'HechiceroOscuro', 'SpeedRunner_MRL',
+                'CaballeroGris', 'TCMD_Hunter', 'EspectroAzul', 'ReyMazmorra',
+                'AsesinoSilente', 'FenixDorado', 'CentinelaCripta', 'GarraIgnea'
+            ];
+
+            const $ = (id) => document.getElementById(id);
+
+            function escaparHTML(str) {
+                return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+            }
+
+            function obtenerFechaHoraActual() {
+                const ahora = new Date();
+                return ahora.toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+                    ' • ' +
+                    ahora.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function mostrarToast(mensaje, tipo = 'info') {
+                const container = $('toastContainer');
+                const colores = {
+                    info: 'border-[#00e5ff] text-white bg-[#12002a]',
+                    exito: 'border-emerald-400 text-emerald-100 bg-[#07261a]',
+                    alerta: 'border-[#ff9a00] text-amber-100 bg-[#2a1500]',
+                    error: 'border-[#ff0033] text-rose-100 bg-[#2a0010]'
+                };
+                const iconos = {
+                    info: 'fa-circle-info text-[#00e5ff]',
+                    exito: 'fa-circle-check text-emerald-400',
+                    alerta: 'fa-triangle-exclamation text-[#ff9a00]',
+                    error: 'fa-circle-xmark text-[#ff0033]'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colores[tipo] || colores.info}`;
+                toast.innerHTML = `<i class="fa-solid ${iconos[tipo] || iconos.info} text-base"></i><span>${escaparHTML(mensaje)}</span>`;
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            let audioCtx = null;
+            function tocarSonido(tipo) {
+                if (!state.sonidoActivo) return;
+                try {
+                    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    const ahora = audioCtx.currentTime;
+                    if (tipo === 'tick') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(520, ahora);
+                        osc.frequency.exponentialRampToValueAtTime(220, ahora + 0.04);
+                        gain.gain.setValueAtTime(0.08, ahora);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.04);
+                        osc.start(ahora);
+                        osc.stop(ahora + 0.04);
+                    } else if (tipo === 'win') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(330, ahora);
+                        osc.frequency.setValueAtTime(440, ahora + 0.1);
+                        osc.frequency.setValueAtTime(660, ahora + 0.2);
+                        gain.gain.setValueAtTime(0.12, ahora);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.45);
+                        osc.start(ahora);
+                        osc.stop(ahora + 0.45);
+                    } else if (tipo === 'inscribir') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(440, ahora);
+                        osc.frequency.exponentialRampToValueAtTime(780, ahora + 0.12);
+                        gain.gain.setValueAtTime(0.09, ahora);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.12);
+                        osc.start(ahora);
+                        osc.stop(ahora + 0.12);
+                    }
+                } catch (e) {}
+            }
+
+            function guardarLocal() {
+                try {
+                    localStorage.setItem('gd_torneo_config', JSON.stringify(state.config));
+                    if (state.modo === 'demo') {
+                        localStorage.setItem('gd_torneo_demo_jugadores', JSON.stringify(state.jugadores));
+                    }
+                    localStorage.setItem('gd_torneo_duelos', JSON.stringify(state.duelos));
+                    localStorage.setItem('gd_torneo_bracket', JSON.stringify(state.bracket));
+                    localStorage.setItem('gd_torneo_historial', JSON.stringify(state.historial));
+                } catch (e) {}
+            }
+
+            function cargarLocal() {
+                try {
+                    const cfg = JSON.parse(localStorage.getItem('gd_torneo_config'));
+                    if (cfg) state.config = { ...state.config, ...cfg };
+
+                    const duelosGuardados = JSON.parse(localStorage.getItem('gd_torneo_duelos'));
+                    if (Array.isArray(duelosGuardados)) state.duelos = duelosGuardados;
+
+                    const bracketGuardado = JSON.parse(localStorage.getItem('gd_torneo_bracket'));
+                    if (Array.isArray(bracketGuardado)) state.bracket = bracketGuardado;
+
+                    const historialGuardado = JSON.parse(localStorage.getItem('gd_torneo_historial'));
+                    if (Array.isArray(historialGuardado)) state.historial = historialGuardado;
+
+                    const demoJug = JSON.parse(localStorage.getItem('gd_torneo_demo_jugadores'));
+                    if (Array.isArray(demoJug) && demoJug.length > 0) {
+                        state.jugadores = demoJug;
+                    } else {
+                        state.jugadores = [...JUGADORES_DEMO_INICIALES];
+                    }
+                } catch (e) {
+                    state.jugadores = [...JUGADORES_DEMO_INICIALES];
+                }
+            }
+
+            /* ══ HISTORIAL DE DUELOS PASADOS ══════════════════════════════════════ */
+            function registrarEnHistorial({ dueloId, jugadorA, jugadorB, ganador, ronda = 'Duelo Directo' }) {
+                if (!ganador || !jugadorA || !jugadorB || jugadorB === 'PASO LIBRE (BYE)' || jugadorB === 'Por definir') return;
+
+                const perdedor = ganador === jugadorA ? jugadorB : jugadorA;
+                const existenteIdx = state.historial.findIndex((h) => h.dueloId === dueloId);
+
+                const registro = {
+                    id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    dueloId,
+                    jugadorA,
+                    jugadorB,
+                    ganador,
+                    perdedor,
+                    ronda,
+                    fecha: obtenerFechaHoraActual()
+                };
+
+                if (existenteIdx !== -1) {
+                    state.historial[existenteIdx] = registro;
+                } else {
+                    state.historial.unshift(registro);
+                }
+            }
+
+            function renderizarHistorial() {
+                const cont = $('contenedorHistorial');
+                $('badgeTabHistorial').textContent = state.historial.length;
+
+                const filtro = state.busquedaHistorial.trim().toLowerCase();
+                const filtrados = state.historial.filter((h) =>
+                    h.jugadorA.toLowerCase().includes(filtro) ||
+                    h.jugadorB.toLowerCase().includes(filtro) ||
+                    h.ganador.toLowerCase().includes(filtro) ||
+                    h.ronda.toLowerCase().includes(filtro)
+                );
+
+                if (filtrados.length === 0) {
+                    cont.innerHTML = `
+                        <div class="text-center py-10 px-4 border border-dashed border-purple-900/70 rounded-2xl text-gray-500">
+                            <i class="fa-solid fa-scroll text-3xl text-purple-800 mb-2 block"></i>
+                            <p class="text-sm font-semibold text-gray-400">
+                                ${filtro ? 'No hay duelos pasados que coincidan con tu búsqueda.' : 'Aún no hay duelos finalizados en el historial'}
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">Cuando marques un ganador en los duelos o en el bracket, aparecerá aquí automáticamente.</p>
+                        </div>`;
+                    return;
+                }
+
+                cont.innerHTML = filtrados.map((h) => {
+                    const gEsA = h.ganador === h.jugadorA;
+                    return `
+                        <div class="bg-[#09001a] hover:bg-[#12002b] border border-purple-900/70 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                            <div class="flex flex-col gap-1">
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] font-orbitron">
+                                    <span class="px-2 py-0.5 rounded bg-[#ff9a00]/15 border border-[#ff9a00]/40 text-[#ff9a00] font-bold">
+                                        ${escaparHTML(h.ronda)}
+                                    </span>
+                                    <span class="text-gray-400">
+                                        <i class="fa-regular fa-clock mr-1"></i>${escaparHTML(h.fecha)}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2 text-sm mt-1">
+                                    <span class="${gEsA ? 'text-emerald-300 font-black' : 'text-gray-400 line-through'}">
+                                        ${gEsA ? '<i class="fa-solid fa-crown text-[#ff9a00] mr-1"></i>' : ''}${escaparHTML(h.jugadorA)}
+                                    </span>
+                                    <span class="font-orbitron text-xs font-black text-[#ff0033]">VS</span>
+                                    <span class="${!gEsA ? 'text-emerald-300 font-black' : 'text-gray-400 line-through'}">
+                                        ${!gEsA ? '<i class="fa-solid fa-crown text-[#ff9a00] mr-1"></i>' : ''}${escaparHTML(h.jugadorB)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-white/5 pt-2 sm:pt-0">
+                                <div class="text-left sm:text-right">
+                                    <span class="block text-[10px] uppercase tracking-wider text-gray-400">Vencedor</span>
+                                    <span class="text-xs font-orbitron font-bold text-[#00e5ff]">${escaparHTML(h.ganador)}</span>
+                                </div>
+                                <button data-borrar-historial="${escaparHTML(h.id)}" title="Eliminar registro" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-[#ff0033]/20 text-gray-400 hover:text-[#ff0033] flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function copiarHistorial() {
+                if (state.historial.length === 0) {
+                    mostrarToast('El historial está vacío.', 'alerta');
+                    return;
+                }
+
+                const lineas = [
+                    '📜 *GUARIDA DRACONICA — HISTORIAL DE DUELOS PASADOS* 📜',
+                    '━━━━━━━━━━━━━━━━━━━━━━',
+                    ...state.historial.map((h, i) =>
+                        `${i + 1}. [${h.ronda}] 🏆 *${h.ganador}* venció a ${h.perdedor} (${h.fecha})`
+                    ),
+                    '━━━━━━━━━━━━━━━━━━━━━━'
+                ];
+
+                const area = document.createElement('textarea');
+                area.value = lineas.join('\n');
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                document.body.removeChild(area);
+                mostrarToast('¡Historial copiado al portapapeles!', 'exito');
+            }
+
+            /* ══ SISTEMA DE BRACKET ELIMINATORIO ══════════════════════════════════ */
+            function obtenerNombreRonda(indiceRonda, totalRondas) {
+                const restantes = totalRondas - indiceRonda;
+                if (restantes === 1) return 'GRAN FINAL';
+                if (restantes === 2) return 'SEMIFINALES';
+                if (restantes === 3) return 'CUARTOS DE FINAL';
+                if (restantes === 4) return 'OCTAVOS DE FINAL';
+                return `RONDA ${indiceRonda + 1}`;
+            }
+
+            function construirEstructuraBracket(listaJugadores) {
+                if (listaJugadores.length < 2) {
+                    state.bracket = [];
+                    return;
+                }
+
+                // Calcular siguiente potencia de 2 (2, 4, 8, 16, 32...)
+                let potencia = 2;
+                while (potencia < listaJugadores.length) {
+                    potencia *= 2;
+                }
+
+                const totalRondas = Math.log2(potencia);
+                const rondas = [];
+
+                // Rellenar con BYE si no es potencia exacta de 2
+                const participantes = [...listaJugadores];
+                while (participantes.length < potencia) {
+                    participantes.push('PASO LIBRE (BYE)');
+                }
+
+                // Ronda 0
+                const ronda0 = [];
+                for (let i = 0; i < potencia; i += 2) {
+                    const pA = participantes[i];
+                    const pB = participantes[i + 1];
+                    const esBye = pB === 'PASO LIBRE (BYE)';
+                    ronda0.push({
+                        id: `brk_r0_m${i / 2}`,
+                        rondaIdx: 0,
+                        matchIdx: i / 2,
+                        jugadorA: pA,
+                        jugadorB: pB,
+                        ganador: esBye ? pA : null
+                    });
+                }
+                rondas.push(ronda0);
+
+                // Rondas siguientes vacías
+                for (let r = 1; r < totalRondas; r++) {
+                    const cantidadMatches = potencia / Math.pow(2, r + 1);
+                    const rondaActual = [];
+                    for (let m = 0; m < cantidadMatches; m++) {
+                        rondaActual.push({
+                            id: `brk_r${r}_m${m}`,
+                            rondaIdx: r,
+                            matchIdx: m,
+                            jugadorA: 'Por definir',
+                            jugadorB: 'Por definir',
+                            ganador: null
+                        });
+                    }
+                    rondas.push(rondaActual);
+                }
+
+                state.bracket = rondas;
+
+                // Propagar automáticamente los BYE de Ronda 0
+                ronda0.forEach((m) => {
+                    if (m.ganador) {
+                        propagarGanadorBracket(0, m.matchIdx, m.ganador, false);
+                    }
+                });
+            }
+
+            function propagarGanadorBracket(rondaIdx, matchIdx, ganador, guardarYNotificar = true) {
+                const match = state.bracket[rondaIdx]?.[matchIdx];
+                if (!match) return;
+
+                match.ganador = ganador;
+                const totalRondas = state.bracket.length;
+                const nombreRonda = obtenerNombreRonda(rondaIdx, totalRondas);
+
+                // Registrar en historial si no es BYE
+                if (ganador && match.jugadorB !== 'PASO LIBRE (BYE)' && match.jugadorA !== 'Por definir' && match.jugadorB !== 'Por definir') {
+                    registrarEnHistorial({
+                        dueloId: match.id,
+                        jugadorA: match.jugadorA,
+                        jugadorB: match.jugadorB,
+                        ganador,
+                        ronda: nombreRonda
+                    });
+                }
+
+                // Si existe una siguiente ronda, colocar al ganador en su puesto correspondiente
+                if (rondaIdx + 1 < totalRondas) {
+                    const siguienteMatchIdx = Math.floor(matchIdx / 2);
+                    const esSlotSuperior = matchIdx % 2 === 0;
+                    const siguienteMatch = state.bracket[rondaIdx + 1][siguienteMatchIdx];
+
+                    if (esSlotSuperior) {
+                        siguienteMatch.jugadorA = ganador || 'Por definir';
+                    } else {
+                        siguienteMatch.jugadorB = ganador || 'Por definir';
+                    }
+
+                    // Si se cambió el participante de la siguiente ronda, resetear su ganador y cascada
+                    if (siguienteMatch.ganador && siguienteMatch.ganador !== siguienteMatch.jugadorA && siguienteMatch.ganador !== siguienteMatch.jugadorB) {
+                        propagarGanadorBracket(rondaIdx + 1, siguienteMatchIdx, null, false);
+                    }
+                }
+
+                if (guardarYNotificar) {
+                    guardarLocal();
+                    renderizarBracket();
+                    renderizarHistorial();
+                    if (ganador) {
+                        tocarSonido('win');
+                        if (rondaIdx === totalRondas - 1) {
+                            mostrarToast(`🏆 ¡${ganador} es el CAMPEÓN DEL TORNEO!`, 'exito');
+                        } else {
+                            mostrarToast(`${ganador} avanza a la siguiente ronda`, 'exito');
+                        }
+                    }
+                }
+            }
+
+            function generarBracketAleatorioDesdeLista() {
+                const inscritos = state.jugadores.filter((j) => j.inscrito_torneo).map((j) => j.usuario);
+                if (inscritos.length < 2) {
+                    mostrarToast('Necesitas al menos 2 jugadores en la Lista Especial.', 'alerta');
+                    return;
+                }
+
+                for (let i = inscritos.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [inscritos[i], inscritos[j]] = [inscritos[j], inscritos[i]];
+                }
+
+                construirEstructuraBracket(inscritos);
+                guardarLocal();
+                renderizarBracket();
+                tocarSonido('win');
+                mostrarToast(`Bracket generado con ${inscritos.length} participantes`, 'exito');
+            }
+
+            function armarBracketConDuelosActivos() {
+                if (state.duelos.length === 0) {
+                    mostrarToast('Primero sortea al menos un duelo en la Arena.', 'alerta');
+                    return;
+                }
+
+                const participantesOrdenados = [];
+                // Respetar el orden de los duelos creados
+                [...state.duelos].reverse().forEach((d) => {
+                    participantesOrdenados.push(d.jugadorA);
+                    participantesOrdenados.push(d.jugadorB);
+                });
+
+                construirEstructuraBracket(participantesOrdenados);
+
+                // Transferir ganadores ya marcados en los duelos activos
+                [...state.duelos].reverse().forEach((d, idx) => {
+                    if (d.ganador && state.bracket[0]?.[idx]) {
+                        propagarGanadorBracket(0, idx, d.ganador, false);
+                    }
+                });
+
+                guardarLocal();
+                renderizarBracket();
+                activarSubVista('bracket');
+                mostrarToast('Bracket armado con los duelos sorteados.', 'exito');
+            }
+
+            function renderizarBracket() {
+                const cont = $('contenedorBracket');
+                const bannerCampeon = $('bannerCampeonBracket');
+
+                if (!state.bracket || state.bracket.length === 0) {
+                    bannerCampeon.classList.add('hidden');
+                    cont.innerHTML = `
+                        <div class="w-full flex flex-col items-center justify-center py-12 px-4 text-center text-gray-500">
+                            <i class="fa-solid fa-diagram-project text-4xl text-purple-800 mb-3"></i>
+                            <p class="text-sm font-semibold text-gray-300">El Bracket del torneo aún no ha sido generado</p>
+                            <p class="text-xs text-gray-500 mt-1 max-w-md">Haz clic en <strong>"Nuevo Bracket Aleatorio"</strong> o arma el bracket desde tus duelos ya sorteados.</p>
+                        </div>`;
+                    return;
+                }
+
+                const totalRondas = state.bracket.length;
+                const finalMatch = state.bracket[totalRondas - 1]?.[0];
+
+                if (finalMatch && finalMatch.ganador) {
+                    bannerCampeon.classList.remove('hidden');
+                    $('nombreCampeonBracket').textContent = finalMatch.ganador;
+                } else {
+                    bannerCampeon.classList.add('hidden');
+                }
+
+                cont.innerHTML = state.bracket.map((ronda, rIdx) => {
+                    const tituloRonda = obtenerNombreRonda(rIdx, totalRondas);
+                    const esFinal = rIdx === totalRondas - 1;
+
+                    const matchesHTML = ronda.map((m, mIdx) => {
+                        const listoParaJugar = m.jugadorA !== 'Por definir' && m.jugadorB !== 'Por definir' && m.jugadorB !== 'PASO LIBRE (BYE)';
+                        const gA = m.ganador && m.ganador === m.jugadorA;
+                        const gB = m.ganador && m.ganador === m.jugadorB;
+                        const pA = m.ganador && m.ganador !== m.jugadorA;
+                        const pB = m.ganador && m.ganador !== m.jugadorB;
+
+                        const claseA = gA ? 'ganador' : pA ? 'perdedor' : !listoParaJugar ? 'disabled' : 'text-white';
+                        const claseB = gB ? 'ganador' : pB ? 'perdedor' : !listoParaJugar ? 'disabled' : 'text-white';
+
+                        return `
+                            <div class="bracket-match ${m.ganador ? 'finalizado' : ''} p-1.5">
+                                <div class="flex items-center justify-between px-2 pt-0.5 pb-1 text-[10px] font-orbitron text-gray-500">
+                                    <span>LLAVE ${mIdx + 1}</span>
+                                    <span>${m.ganador ? '<i class="fa-solid fa-check text-emerald-400"></i>' : ''}</span>
+                                </div>
+
+                                <div ${listoParaJugar ? `data-brk-ronda="${rIdx}" data-brk-match="${mIdx}" data-brk-jugador="${escaparHTML(m.jugadorA)}"` : ''}
+                                     class="bracket-player ${claseA}">
+                                    <span class="truncate pr-2">${escaparHTML(m.jugadorA)}</span>
+                                    ${gA ? '<i class="fa-solid fa-crown text-[#ff9a00] text-xs shrink-0"></i>' : ''}
+                                </div>
+
+                                <div class="h-px bg-purple-900/50 my-0.5 mx-2"></div>
+
+                                <div ${listoParaJugar ? `data-brk-ronda="${rIdx}" data-brk-match="${mIdx}" data-brk-jugador="${escaparHTML(m.jugadorB)}"` : ''}
+                                     class="bracket-player ${claseB}">
+                                    <span class="truncate pr-2">${escaparHTML(m.jugadorB)}</span>
+                                    ${gB ? '<i class="fa-solid fa-crown text-[#ff9a00] text-xs shrink-0"></i>' : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bracket-round">
+                            <div class="text-center mb-3 pb-2 border-b ${esFinal ? 'border-[#ff9a00]/50' : 'border-purple-900/60'}">
+                                <span class="font-orbitron text-xs font-black tracking-wider ${esFinal ? 'text-[#ff9a00]' : 'text-[#00e5ff]'}">
+                                    ${esFinal ? '<i class="fa-solid fa-trophy mr-1"></i>' : ''}${tituloRonda}
+                                </span>
+                            </div>
+                            <div class="bracket-matches">
+                                ${matchesHTML}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function copiarBracket() {
+                if (!state.bracket || state.bracket.length === 0) {
+                    mostrarToast('No hay bracket generado.', 'alerta');
+                    return;
+                }
+
+                const totalRondas = state.bracket.length;
+                const lineas = ['🏆 *GUARIDA DRACONICA — BRACKET OFICIAL* 🏆', '━━━━━━━━━━━━━━━━━━━━━━'];
+
+                state.bracket.forEach((ronda, rIdx) => {
+                    lineas.push(`\n📌 *${obtenerNombreRonda(rIdx, totalRondas)}*`);
+                    ronda.forEach((m, mIdx) => {
+                        const winTxt = m.ganador ? ` ✅ Ganador: *${m.ganador}*` : '';
+                        lineas.push(`  • Llave ${mIdx + 1}: ${m.jugadorA} 🆚 ${m.jugadorB}${winTxt}`);
+                    });
+                });
+
+                const area = document.createElement('textarea');
+                area.value = lineas.join('\n');
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                document.body.removeChild(area);
+                mostrarToast('¡Bracket copiado para compartir!', 'exito');
+            }
+
+            /* ══ SUPABASE Y SINCRONIZACIÓN ════════════════════════════════════════ */
+            async function conectarSupabase(url, key, tabla, colNombre) {
+                if (!url || !key) {
+                    mostrarToast('Ingresa el Supabase URL y la Anon Key.', 'alerta');
+                    return false;
+                }
+                try {
+                    const cliente = window.supabase.createClient(url.trim(), key.trim());
+                    const { data, error } = await cliente
+                        .from(tabla.trim() || 'perfiles')
+                        .select('*');
+
+                    if (error) throw error;
+
+                    state.sbClient = cliente;
+                    state.modo = 'supabase';
+                    state.config.url = url.trim();
+                    state.config.key = key.trim();
+                    state.config.tabla = tabla.trim() || 'perfiles';
+                    state.config.colNombre = colNombre.trim() || 'usuario';
+
+                    mapearDatosSupabase(data || []);
+                    guardarLocal();
+                    actualizarBadgeConexion();
+                    renderizarTodo();
+                    $('bannerErrorSupabase').classList.add('hidden');
+                    mostrarToast(`Conectado a Supabase (${state.jugadores.length} usuarios)`, 'exito');
+                    return true;
+                } catch (err) {
+                    console.error('Error Supabase:', err);
+                    if (err.code === '42501' || (err.message && err.message.includes('permission denied'))) {
+                        $('bannerErrorSupabase').classList.remove('hidden');
+                    }
+                    mostrarToast('Error de permisos en Supabase (42501). Revisa el aviso superior.', 'error');
+                    return false;
+                }
+            }
+
+            function mapearDatosSupabase(filas) {
+                const colN = state.config.colNombre;
+                const colI = state.config.colInscrito;
+                state.jugadores = filas.map((fila, idx) => {
+                    const nombre = fila[colN] || fila.usuario || fila.username || fila.nombre || `Jugador_${idx + 1}`;
+                    return {
+                        id: fila.id ?? idx,
+                        usuario: String(nombre),
+                        inscrito_torneo: Boolean(fila[colI]),
+                        fecha: fila.created_at ? new Date(fila.created_at).toLocaleDateString('es-BO') : 'Registrado'
+                    };
+                });
+            }
+
+            async function refrescarDatos() {
+                const icono = $('iconoRefrescar');
+                icono.classList.add('fa-spin');
+
+                if (state.modo === 'supabase' && state.sbClient) {
+                    try {
+                        const { data, error } = await state.sbClient
+                            .from(state.config.tabla)
+                            .select('*');
+                        if (error) throw error;
+                        mapearDatosSupabase(data || []);
+                        renderizarTodo();
+                        $('bannerErrorSupabase').classList.add('hidden');
+                        mostrarToast('Lista sincronizada desde Supabase.', 'exito');
+                    } catch (err) {
+                        if (err.code === '42501' || (err.message && err.message.includes('permission denied'))) {
+                            $('bannerErrorSupabase').classList.remove('hidden');
+                        }
+                        mostrarToast('Error 42501: Faltan permisos GRANT en Supabase.', 'error');
+                    }
+                } else {
+                    renderizarTodo();
+                    mostrarToast('Lista actualizada.', 'info');
+                }
+
+                setTimeout(() => icono.classList.remove('fa-spin'), 400);
+            }
+
+            function actualizarBadgeConexion() {
+                const badge = $('badgeConexion');
+                const texto = $('textoConexion');
+                const btnSim = $('btnSimularRegistro');
+
+                if (state.modo === 'supabase') {
+                    badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-xs font-bold';
+                    badge.querySelector('span').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    texto.textContent = 'SUPABASE EN VIVO';
+                    btnSim.classList.add('hidden');
+                } else {
+                    badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff9a00]/15 border border-[#ff9a00]/50 text-[#ff9a00] text-xs font-bold';
+                    badge.querySelector('span').className = 'w-2 h-2 rounded-full bg-[#ff9a00] animate-ping';
+                    texto.textContent = 'MODO SIMULADOR EN VIVO';
+                    btnSim.classList.remove('hidden');
+                }
+            }
+
+            async function cambiarEstadoInscripcion(jugadorId, nuevoEstado) {
+                const jugador = state.jugadores.find((j) => String(j.id) === String(jugadorId));
+                if (!jugador) return;
+
+                if (state.modo === 'supabase' && state.sbClient) {
+                    try {
+                        const { error } = await state.sbClient
+                            .from(state.config.tabla)
+                            .update({ [state.config.colInscrito]: nuevoEstado })
+                            .eq('id', jugador.id);
+
+                        if (error) throw error;
+                    } catch (err) {
+                        mostrarToast('Error 42501: Ejecuta GRANT UPDATE en Supabase.', 'error');
+                        return;
+                    }
+                }
+
+                jugador.inscrito_torneo = nuevoEstado;
+                guardarLocal();
+                renderizarTodo();
+
+                if (nuevoEstado) {
+                    tocarSonido('inscribir');
+                    mostrarToast(`¡${jugador.usuario} entró a la Lista Especial!`, 'exito');
+                } else {
+                    mostrarToast(`${jugador.usuario} fue retirado.`, 'alerta');
+                }
+            }
+
+            function simularNuevoRegistro() {
+                const existentes = new Set(state.jugadores.map((j) => j.usuario.toLowerCase()));
+                const disponibles = NOMBRES_ALEATORIOS_SIM.filter((n) => !existentes.has(n.toLowerCase()));
+                const nombre = disponibles.length > 0
+                    ? disponibles[Math.floor(Math.random() * disponibles.length)]
+                    : `Rampager_${Math.floor(100 + Math.random() * 900)}`;
+
+                state.jugadores.unshift({
+                    id: 'sim_' + Date.now(),
+                    usuario: nombre,
+                    inscrito_torneo: false,
+                    fecha: 'Recién registrado'
+                });
+
+                guardarLocal();
+                renderizarTodo();
+                tocarSonido('tick');
+                mostrarToast(`Nuevo registro web: ${nombre}`, 'info');
+            }
+
+            /* ══ RENDERIZADO GENERAL Y SORTEO ══════════════════════════════════════ */
+            function renderizarTodo() {
+                const filtro = state.busqueda.trim().toLowerCase();
+                const noInscritos = state.jugadores.filter((j) => !j.inscrito_torneo);
+                const inscritos = state.jugadores.filter((j) => j.inscrito_torneo);
+
+                $('statTotal').textContent = state.jugadores.length;
+                $('statNoInscritos').textContent = noInscritos.length;
+                $('statInscritos').textContent = inscritos.length;
+                $('statDuelos').textContent = state.duelos.length;
+                $('badgeCountNoInscritos').textContent = noInscritos.length;
+                $('badgeCountInscritos').textContent = inscritos.length;
+                $('textoTotalLlaves').textContent = inscritos.length;
+                $('badgeTabDuelos').textContent = state.duelos.length;
+
+                const filtradosNoInscritos = noInscritos.filter((j) => j.usuario.toLowerCase().includes(filtro));
+                const filtradosInscritos = inscritos.filter((j) => j.usuario.toLowerCase().includes(filtro));
+
+                const contNo = $('listaNoInscritos');
+                if (filtradosNoInscritos.length === 0) {
+                    contNo.innerHTML = `
+                        <div class="text-center py-8 px-4 border border-dashed border-purple-900/70 rounded-xl text-gray-500 text-xs">
+                            <i class="fa-solid fa-user-check text-2xl mb-2 text-purple-700 block"></i>
+                            ${filtro ? 'No hay usuarios con ese nombre.' : '¡Todos los registrados están inscritos!'}
+                        </div>`;
+                } else {
+                    contNo.innerHTML = filtradosNoInscritos.map((j) => `
+                        <div class="flex items-center justify-between gap-3 bg-[#09001a] hover:bg-[#150033] border border-purple-900/60 rounded-xl px-3.5 py-2.5 transition">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-purple-900/60 border border-purple-500/30 flex items-center justify-center font-orbitron font-bold text-sm text-purple-200 shrink-0">
+                                    ${escaparHTML(j.usuario.charAt(0).toUpperCase())}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-white truncate">${escaparHTML(j.usuario)}</p>
+                                    <p class="text-[11px] text-gray-400 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#ff9a00]"></span> No inscrito • ${escaparHTML(j.fecha)}
+                                    </p>
+                                </div>
+                            </div>
+                            <button data-accion="inscribir" data-id="${escaparHTML(j.id)}" class="btn-cian px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Inscribir
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                const contSi = $('listaInscritos');
+                if (filtradosInscritos.length === 0) {
+                    contSi.innerHTML = `
+                        <div class="text-center py-8 px-4 border border-dashed border-[#00e5ff]/30 rounded-xl text-gray-400 text-xs">
+                            <i class="fa-solid fa-shield-halved text-2xl mb-2 text-[#00e5ff]/50 block"></i>
+                            ${filtro ? 'No se encontró ese participante.' : 'Aún no hay jugadores en la Lista Especial.'}
+                        </div>`;
+                } else {
+                    contSi.innerHTML = filtradosInscritos.map((j, index) => `
+                        <div class="flex items-center justify-between gap-3 bg-[#071329]/80 hover:bg-[#0b1d3d] border border-[#00e5ff]/35 rounded-xl px-3.5 py-2.5 transition">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-[#00e5ff]/15 border border-[#00e5ff]/50 flex items-center justify-center font-orbitron font-black text-xs text-[#00e5ff] shrink-0">
+                                    #${index + 1}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-white truncate flex items-center gap-1.5">
+                                        ${escaparHTML(j.usuario)}
+                                        <i class="fa-solid fa-circle-check text-[#00e5ff] text-xs"></i>
+                                    </p>
+                                    <p class="text-[11px] text-[#00e5ff]/80 font-medium">Lista Especial</p>
+                                </div>
+                            </div>
+                            <button data-accion="quitar" data-id="${escaparHTML(j.id)}" title="Retirar" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-[#ff0033]/25 border border-white/10 hover:border-[#ff0033]/60 text-xs text-gray-300 hover:text-[#ff0033] transition shrink-0">
+                                <i class="fa-solid fa-user-minus"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                actualizarSelectoresSorteo(inscritos);
+                renderizarDuelos();
+                renderizarBracket();
+                renderizarHistorial();
+            }
+
+            function actualizarSelectoresSorteo(inscritos) {
+                const selectA = $('selectJugadorA');
+                const valorPrevio = selectA.value;
+
+                selectA.innerHTML = `<option value="__RANDOM__">🎲 Elegir Jugador A al azar</option>` +
+                    inscritos.map((j) => `<option value="${escaparHTML(j.usuario)}">${escaparHTML(j.usuario)}</option>`).join('');
+
+                if ([...selectA.options].some((o) => o.value === valorPrevio)) {
+                    selectA.value = valorPrevio;
+                }
+
+                const disponibles = obtenerDisponiblesParaSorteo(inscritos);
+                $('contadorDisponibles').textContent = disponibles.length;
+            }
+
+            function obtenerDisponiblesParaSorteo(inscritos) {
+                if (!$('chkExcluirYaSorteados').checked) return [...inscritos];
+                const yaEnDuelo = new Set();
+                state.duelos.forEach((d) => {
+                    if (d.jugadorA) yaEnDuelo.add(d.jugadorA);
+                    if (d.jugadorB && d.jugadorB !== 'PASO LIBRE (BYE)') yaEnDuelo.add(d.jugadorB);
+                });
+                return inscritos.filter((j) => !yaEnDuelo.has(j.usuario));
+            }
+
+            function iniciarSorteoRuleta() {
+                if (state.sorteando) return;
+                const inscritos = state.jugadores.filter((j) => j.inscrito_torneo);
+                if (inscritos.length < 2) {
+                    mostrarToast('Necesitas al menos 2 jugadores en la Lista Especial.', 'alerta');
+                    return;
+                }
+
+                const pool = obtenerDisponiblesParaSorteo(inscritos);
+                const seleccionA = $('selectJugadorA').value;
+                let jugadorA = null;
+
+                if (seleccionA === '__RANDOM__') {
+                    if (pool.length < 2) {
+                        mostrarToast('Todos los disponibles ya tienen duelo.', 'alerta');
+                        return;
+                    }
+                    jugadorA = pool[Math.floor(Math.random() * pool.length)].usuario;
+                } else {
+                    jugadorA = seleccionA;
+                }
+
+                let candidatosB = pool.filter((j) => j.usuario !== jugadorA);
+                if (candidatosB.length === 0) candidatosB = inscritos.filter((j) => j.usuario !== jugadorA);
+                if (candidatosB.length === 0) return;
+
+                const jugadorB = candidatosB[Math.floor(Math.random() * candidatosB.length)].usuario;
+
+                state.sorteando = true;
+                const btn = $('btnSortearRival');
+                btn.disabled = true;
+
+                const slotA = $('slotJugadorA');
+                const slotB = $('slotJugadorB');
+                const txtA = $('nombreSlotA');
+                const txtB = $('nombreSlotB');
+
+                slotA.classList.remove('ganador');
+                slotB.classList.remove('ganador');
+                if (seleccionA === '__RANDOM__') slotA.classList.add('girando');
+                slotB.classList.add('girando');
+
+                let pasos = 0;
+                const totalPasos = 24;
+                const intervalo = setInterval(() => {
+                    pasos++;
+                    tocarSonido('tick');
+
+                    if (seleccionA === '__RANDOM__') {
+                        txtA.textContent = inscritos[Math.floor(Math.random() * inscritos.length)].usuario;
+                    } else {
+                        txtA.textContent = jugadorA;
+                    }
+                    txtB.textContent = candidatosB[Math.floor(Math.random() * candidatosB.length)].usuario;
+
+                    if (pasos >= totalPasos) {
+                        clearInterval(intervalo);
+                        slotA.classList.remove('girando');
+                        slotB.classList.remove('girando');
+                        slotA.classList.add('ganador');
+                        slotB.classList.add('ganador');
+
+                        txtA.textContent = jugadorA;
+                        txtB.textContent = jugadorB;
+
+                        state.duelos.unshift({
+                            id: 'duelo_' + Date.now(),
+                            numero: state.duelos.length + 1,
+                            jugadorA,
+                            jugadorB,
+                            ganador: null
+                        });
+
+                        guardarLocal();
+                        renderizarTodo();
+                        tocarSonido('win');
+                        mostrarToast(`¡Duelo confirmado: ${jugadorA} VS ${jugadorB}!`, 'exito');
+
+                        state.sorteando = false;
+                        btn.disabled = false;
+                    }
+                }, 75);
+            }
+
+            function generarTodosLosDuelos() {
+                const inscritos = state.jugadores.filter((j) => j.inscrito_torneo);
+                if (inscritos.length < 2) {
+                    mostrarToast('Se requieren al menos 2 jugadores.', 'alerta');
+                    return;
+                }
+
+                const mezclados = [...inscritos];
+                for (let i = mezclados.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [mezclados[i], mezclados[j]] = [mezclados[j], mezclados[i]];
+                }
+
+                const nuevosDuelos = [];
+                let num = 1;
+                for (let i = 0; i < mezclados.length; i += 2) {
+                    const p1 = mezclados[i].usuario;
+                    const p2 = mezclados[i + 1] ? mezclados[i + 1].usuario : 'PASO LIBRE (BYE)';
+                    nuevosDuelos.push({
+                        id: 'duelo_masivo_' + Date.now() + '_' + num,
+                        numero: num++,
+                        jugadorA: p1,
+                        jugadorB: p2,
+                        ganador: p2 === 'PASO LIBRE (BYE)' ? p1 : null
+                    });
+                }
+
+                state.duelos = nuevosDuelos;
+
+                // Construir automáticamente también el Bracket con el mismo orden
+                const listaBracket = [];
+                nuevosDuelos.forEach((d) => {
+                    listaBracket.push(d.jugadorA);
+                    listaBracket.push(d.jugadorB);
+                });
+                construirEstructuraBracket(listaBracket);
+
+                guardarLocal();
+                renderizarTodo();
+                activarSubVista('bracket');
+                tocarSonido('win');
+                mostrarToast(`¡${nuevosDuelos.length} duelos y Bracket generados!`, 'exito');
+            }
+
+            function renderizarDuelos() {
+                const cont = $('contenedorDuelos');
+                if (state.duelos.length === 0) {
+                    cont.innerHTML = `
+                        <div class="col-span-full text-center py-10 px-4 border border-dashed border-purple-900/70 rounded-2xl text-gray-500">
+                            <i class="fa-solid fa-trophy text-3xl text-purple-800 mb-2 block"></i>
+                            <p class="text-sm font-semibold text-gray-400">Aún no hay enfrentamientos sorteados</p>
+                        </div>`;
+                    return;
+                }
+
+                cont.innerHTML = state.duelos.map((d, idx) => {
+                    const gA = d.ganador === d.jugadorA;
+                    const gB = d.ganador === d.jugadorB;
+                    const esBye = d.jugadorB === 'PASO LIBRE (BYE)';
+
+                    return `
+                        <div class="bg-[#09001a] border ${d.ganador ? 'border-emerald-500/50' : 'border-purple-800/70'} rounded-2xl p-4 flex flex-col justify-between gap-3">
+                            <div class="flex items-center justify-between text-[11px] font-orbitron">
+                                <span class="text-[#ff9a00] font-bold">DUELO #${state.duelos.length - idx}</span>
+                                <span class="text-gray-400">${d.ganador ? '✔ FINALIZADO' : 'EN ESPERA'}</span>
+                            </div>
+
+                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+                                <button data-ganador="${escaparHTML(d.jugadorA)}" data-duelo="${escaparHTML(d.id)}"
+                                    class="p-2.5 rounded-xl border text-xs font-bold truncate transition ${gA ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-[#14002e] border-purple-700/50 text-white hover:border-[#00e5ff]'}">
+                                    ${gA ? '<i class="fa-solid fa-crown text-[#ff9a00] mr-1"></i>' : ''}${escaparHTML(d.jugadorA)}
+                                </button>
+
+                                <span class="font-orbitron font-black text-xs text-[#ff0033]">VS</span>
+
+                                <button ${esBye ? 'disabled' : ''} data-ganador="${escaparHTML(d.jugadorB)}" data-duelo="${escaparHTML(d.id)}"
+                                    class="p-2.5 rounded-xl border text-xs font-bold truncate transition ${gB ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : esBye ? 'bg-white/5 border-white/10 text-gray-400 italic cursor-default' : 'bg-[#14002e] border-purple-700/50 text-white hover:border-[#00e5ff]'}">
+                                    ${gB ? '<i class="fa-solid fa-crown text-[#ff9a00] mr-1"></i>' : ''}${escaparHTML(d.jugadorB)}
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px] text-gray-400 pt-1 border-t border-white/5">
+                                <span>Toca un nombre para marcar ganador</span>
+                                <button data-borrar-duelo="${escaparHTML(d.id)}" class="text-gray-500 hover:text-[#ff0033] transition">
+                                    <i class="fa-solid fa-xmark"></i> Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function copiarResultados() {
+                if (state.duelos.length === 0) {
+                    mostrarToast('No hay enfrentamientos.', 'alerta');
+                    return;
+                }
+
+                const lineas = [
+                    '🐉 *GUARIDA DRACONICA — ENFRENTAMIENTOS DEL TORNEO* 🐉',
+                    '━━━━━━━━━━━━━━━━━━━━━━',
+                    ...state.duelos.map((d, i) => {
+                        const res = d.ganador ? ` → 🏆 Ganador: *${d.ganador}*` : '';
+                        return `⚔️ *Duelo ${i + 1}:* ${d.jugadorA}  🆚  ${d.jugadorB}${res}`;
+                    }),
+                    '━━━━━━━━━━━━━━━━━━━━━━'
+                ];
+
+                const area = document.createElement('textarea');
+                area.value = lineas.join('\n');
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                document.body.removeChild(area);
+                mostrarToast('¡Enfrentamientos copiados!', 'exito');
+            }
+
+            function activarSubVista(vista) {
+                const tabs = {
+                    tarjetas: { btn: $('tabVistaTarjetas'), panel: $('panelVistaTarjetas'), color: 'bg-[#ff0033]' },
+                    bracket: { btn: $('tabVistaBracket'), panel: $('panelVistaBracket'), color: 'bg-[#00e5ff] !text-[#050014]' },
+                    historial: { btn: $('tabVistaHistorial'), panel: $('panelVistaHistorial'), color: 'bg-[#ff9a00] !text-[#050014]' }
+                };
+
+                Object.entries(tabs).forEach(([clave, obj]) => {
+                    if (clave === vista) {
+                        obj.panel.classList.remove('hidden');
+                        obj.btn.className = `px-3.5 py-2 rounded-lg text-xs font-bold ${obj.color} text-white shadow transition flex items-center gap-1.5`;
+                    } else {
+                        obj.panel.classList.add('hidden');
+                        obj.btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-1.5';
+                    }
+                });
+            }
+
+            function inicializarEventos() {
+                $('inputBuscarJugador').addEventListener('input', (e) => {
+                    state.busqueda = e.target.value;
+                    renderizarTodo();
+                });
+
+                $('inputBuscarHistorial').addEventListener('input', (e) => {
+                    state.busquedaHistorial = e.target.value;
+                    renderizarHistorial();
+                });
+
+                // Sub-pestañas (Tarjetas / Bracket / Historial)
+                $('tabVistaTarjetas').addEventListener('click', () => activarSubVista('tarjetas'));
+                $('tabVistaBracket').addEventListener('click', () => activarSubVista('bracket'));
+                $('tabVistaHistorial').addEventListener('click', () => activarSubVista('historial'));
+
+                // Controles del Bracket
+                $('btnGenerarBracketDesdeLista').addEventListener('click', generarBracketAleatorioDesdeLista);
+                $('btnSincronizarBracket').addEventListener('click', armarBracketConDuelosActivos);
+                $('btnCopiarBracket').addEventListener('click', copiarBracket);
+
+                // Controles del Historial
+                $('btnCopiarHistorial').addEventListener('click', copiarHistorial);
+                $('btnLimpiarHistorial').addEventListener('click', () => {
+                    state.historial = [];
+                    guardarLocal();
+                    renderizarHistorial();
+                    mostrarToast('Historial de duelos borrado.', 'info');
+                });
+
+                document.addEventListener('click', (e) => {
+                    // Inscribir / Quitar
+                    const btnAccion = e.target.closest('[data-accion]');
+                    if (btnAccion) {
+                        cambiarEstadoInscripcion(btnAccion.dataset.id, btnAccion.dataset.accion === 'inscribir');
+                        return;
+                    }
+
+                    // Marcar ganador en tarjeta de duelo activo
+                    const btnGanador = e.target.closest('[data-ganador]');
+                    if (btnGanador) {
+                        const duelo = state.duelos.find((x) => x.id === btnGanador.dataset.duelo);
+                        if (duelo) {
+                            const nuevoGanador = duelo.ganador === btnGanador.dataset.ganador ? null : btnGanador.dataset.ganador;
+                            duelo.ganador = nuevoGanador;
+
+                            if (nuevoGanador) {
+                                registrarEnHistorial({
+                                    dueloId: duelo.id,
+                                    jugadorA: duelo.jugadorA,
+                                    jugadorB: duelo.jugadorB,
+                                    ganador: nuevoGanador,
+                                    ronda: 'Duelo Sorteado'
+                                });
+                                tocarSonido('inscribir');
+                                mostrarToast(`Resultado guardado en Historial: Ganó ${nuevoGanador}`, 'exito');
+                            }
+
+                            guardarLocal();
+                            renderizarDuelos();
+                            renderizarHistorial();
+                        }
+                        return;
+                    }
+
+                    // Borrar duelo activo
+                    const btnBorrar = e.target.closest('[data-borrar-duelo]');
+                    if (btnBorrar) {
+                        state.duelos = state.duelos.filter((x) => x.id !== btnBorrar.dataset.borrarDuelo);
+                        guardarLocal();
+                        renderizarTodo();
+                        return;
+                    }
+
+                    // Avanzar ganador en el Bracket
+                    const btnBrkJugador = e.target.closest('[data-brk-ronda]');
+                    if (btnBrkJugador) {
+                        const rIdx = parseInt(btnBrkJugador.dataset.brkRonda, 10);
+                        const mIdx = parseInt(btnBrkJugador.dataset.brkMatch, 10);
+                        const jugador = btnBrkJugador.dataset.brkJugador;
+                        const match = state.bracket[rIdx]?.[mIdx];
+
+                        if (match) {
+                            const nuevoGanador = match.ganador === jugador ? null : jugador;
+                            propagarGanadorBracket(rIdx, mIdx, nuevoGanador, true);
+                        }
+                        return;
+                    }
+
+                    // Borrar un elemento individual del historial
+                    const btnBorrarHist = e.target.closest('[data-borrar-historial]');
+                    if (btnBorrarHist) {
+                        state.historial = state.historial.filter((h) => h.id !== btnBorrarHist.dataset.borrarHistorial);
+                        guardarLocal();
+                        renderizarHistorial();
+                    }
+                });
+
+                $('btnSortearRival').addEventListener('click', iniciarSorteoRuleta);
+                $('btnGenerarTodosDuelos').addEventListener('click', generarTodosLosDuelos);
+                $('chkExcluirYaSorteados').addEventListener('change', () => {
+                    actualizarSelectoresSorteo(state.jugadores.filter((j) => j.inscrito_torneo));
+                });
+
+                $('tabModoRuleta').addEventListener('click', () => {
+                    $('vistaRuleta').classList.remove('hidden');
+                    $('vistaLlaves').classList.add('hidden');
+                    $('tabModoRuleta').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-[#ff0033] text-white shadow transition flex items-center gap-2';
+                    $('tabModoLlaves').className = 'px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-2';
+                });
+
+                $('tabModoLlaves').addEventListener('click', () => {
+                    $('vistaLlaves').classList.remove('hidden');
+                    $('vistaRuleta').classList.add('hidden');
+                    $('tabModoLlaves').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-[#ff0033] text-white shadow transition flex items-center gap-2';
+                    $('tabModoRuleta').className = 'px-4 py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-2';
+                });
+
+                $('btnSimularRegistro').addEventListener('click', simularNuevoRegistro);
+                $('btnRefrescar').addEventListener('click', refrescarDatos);
+                $('btnCopiarResultados').addEventListener('click', copiarResultados);
+                $('btnLimpiarDuelos').addEventListener('click', () => {
+                    state.duelos = [];
+                    $('nombreSlotA').textContent = '???';
+                    $('nombreSlotB').textContent = '???';
+                    $('slotJugadorA').classList.remove('ganador');
+                    $('slotJugadorB').classList.remove('ganador');
+                    guardarLocal();
+                    renderizarTodo();
+                    mostrarToast('Duelos activos reiniciados (el historial se conserva).', 'info');
+                });
+
+                $('btnSonido').addEventListener('click', () => {
+                    state.sonidoActivo = !state.sonidoActivo;
+                    $('iconoSonido').className = state.sonidoActivo ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-gray-500';
+                    mostrarToast(state.sonidoActivo ? 'Sonido activado' : 'Silenciado', 'info');
+                });
+
+                $('btnVerAyudaSql').addEventListener('click', () => {
+                    $('modalSql').classList.remove('hidden');
+                    $('modalSql').classList.add('flex');
+                });
+                $('cerrarModalSql').addEventListener('click', () => {
+                    $('modalSql').classList.add('hidden');
+                    $('modalSql').classList.remove('flex');
+                });
+                $('btnCopiarSql').addEventListener('click', () => {
+                    const area = document.createElement('textarea');
+                    area.value = $('codigoSql').textContent;
+                    document.body.appendChild(area);
+                    area.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(area);
+                    mostrarToast('SQL copiado.', 'exito');
+                });
+
+                $('btnAbrirConfig').addEventListener('click', () => {
+                    $('inputSbUrl').value = state.config.url;
+                    $('inputSbKey').value = state.config.key;
+                    $('inputSbTabla').value = state.config.tabla;
+                    $('inputSbColNombre').value = state.config.colNombre;
+                    $('modalConfig').classList.remove('hidden');
+                    $('modalConfig').classList.add('flex');
+                });
+                $('cerrarModalConfig').addEventListener('click', () => {
+                    $('modalConfig').classList.add('hidden');
+                    $('modalConfig').classList.remove('flex');
+                });
+
+                $('formSupabase').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const ok = await conectarSupabase(
+                        $('inputSbUrl').value,
+                        $('inputSbKey').value,
+                        $('inputSbTabla').value,
+                        $('inputSbColNombre').value
+                    );
+                    if (ok) {
+                        $('modalConfig').classList.add('hidden');
+                        $('modalConfig').classList.remove('flex');
+                    }
+                });
+
+                $('btnModoDemo').addEventListener('click', () => {
+                    state.modo = 'demo';
+                    state.sbClient = null;
+                    cargarLocal();
+                    actualizarBadgeConexion();
+                    renderizarTodo();
+                    $('bannerErrorSupabase').classList.add('hidden');
+                    $('modalConfig').classList.add('hidden');
+                    $('modalConfig').classList.remove('flex');
+                    mostrarToast('Modo Simulador activado.', 'info');
+                });
+
+                $('btnVolverDemoRapido').addEventListener('click', () => {
+                    state.modo = 'demo';
+                    state.sbClient = null;
+                    cargarLocal();
+                    actualizarBadgeConexion();
+                    renderizarTodo();
+                    $('bannerErrorSupabase').classList.add('hidden');
+                    mostrarToast('Cambiado a Modo Simulador.', 'info');
+                });
+            }
+
+            cargarLocal();
+            inicializarEventos();
+
+            if (state.config.url && state.config.key) {
+                conectarSupabase(state.config.url, state.config.key, state.config.tabla, state.config.colNombre);
+            } else {
+                actualizarBadgeConexion();
+                renderizarTodo();
+            }
+        })();
+    </script>
+</body>
+</html>
