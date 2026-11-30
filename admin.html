@@ -90,14 +90,14 @@
     <div class="filtros" id="tabs">
         <button class="filtro-btn active" data-tab="elo"><i class="fa-solid fa-ranking-star"></i> Ranking Elo</button>
         <button class="filtro-btn" data-tab="duelos"><i class="fa-solid fa-hand-fist"></i> Duelos</button>
+        <button class="filtro-btn" data-tab="compet"><i class="fa-solid fa-crown"></i> Ranking competitivo</button>
         <button class="filtro-btn" data-tab="combos"><i class="fa-solid fa-shield-halved"></i> Combinaciones</button>
         <button class="filtro-btn" data-tab="contenido"><i class="fa-solid fa-pen-to-square"></i> Contenido</button>
         <button class="filtro-btn" data-tab="galeria"><i class="fa-solid fa-images"></i> Galería</button>
-        <button class="filtro-btn" data-tab="ranking"><i class="fa-solid fa-trophy"></i> Rachas</button>
-        <button class="filtro-btn" data-tab="reportes"><i class="fa-solid fa-flag"></i> Reportes</button>
         <button class="filtro-btn" data-tab="usuarios"><i class="fa-solid fa-users"></i> Usuarios y admins</button>
         <button class="filtro-btn" data-tab="rangos"><i class="fa-solid fa-medal"></i> Rangos</button>
         <button class="filtro-btn" data-tab="inscritos"><i class="fa-solid fa-flag-checkered"></i> Inscritos</button>
+        <a class="filtro-btn" href="guarida_draconica_panel_de_torneo_especial.html" id="btnPanelTorneos" style="text-decoration:none"><i class="fa-solid fa-sitemap"></i> Panel de control de torneos</a>
     </div>
 
     <section id="tab-elo">
@@ -121,6 +121,37 @@
             <button type="submit" class="btn-gamer">Registrar duelo</button>
         </form>
         <div id="listaDuelos"></div>
+    </section>
+
+    <section id="tab-compet" style="display:none">
+        <p class="vacio" style="text-align:left;padding:0 0 14px">Ranking competitivo <b>independiente</b> del de duelos: sus propios jugadores, sus propios duelos y su propio Elo. La página pública solo muestra a los "Oficial": al menos 3 duelos y actividad en los últimos 90 días. Los objetos se eligen de los que ya subiste en <b>Combinaciones</b>.</p>
+        <h3 style="margin:6px 0 12px;font-family:'Orbitron',sans-serif;font-size:16px">Jugadores competitivos</h3>
+        <div class="barra">
+            <input id="qJc" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador competitivo">
+            <input id="nuevoJc" placeholder="Nuevo jugador competitivo" maxlength="30" aria-label="Nuevo jugador competitivo">
+            <button class="btn-gamer" id="btnAddJc">Añadir</button>
+        </div>
+        <div id="listaJc"></div>
+        <h3 style="margin:26px 0 12px;font-family:'Orbitron',sans-serif;font-size:16px">Duelos competitivos</h3>
+        <form id="formDueloC" class="barra">
+            <select id="selCA" aria-label="Jugador A"></select>
+            <select id="selCB" aria-label="Jugador B"></select>
+            <select id="selCG" aria-label="Ganador"></select>
+            <input id="dcEvento" placeholder="Evento (opcional)" maxlength="60">
+            <input id="dcFecha" type="datetime-local" aria-label="Fecha del duelo">
+            <input id="dcEvi" type="url" placeholder="Enlace de evidencia (opcional)">
+            <button type="submit" class="btn-gamer">Registrar duelo</button>
+        </form>
+        <div id="listaDuelosC"></div>
+        <h3 style="margin:26px 0 12px;font-family:'Orbitron',sans-serif;font-size:16px">Combinación de un jugador competitivo</h3>
+        <form id="formComboC" class="barra">
+            <select id="ccJug" aria-label="Jugador"></select>
+            <input id="ccClase" list="listaClases" placeholder="Clase" maxlength="30" aria-label="Clase">
+            <select id="ccO1" aria-label="Objeto 1"></select>
+            <select id="ccO2" aria-label="Objeto 2"></select>
+            <select id="ccO3" aria-label="Objeto 3"></select>
+            <button type="submit" class="btn-gamer">Guardar combinación</button>
+        </form>
     </section>
 
     <section id="tab-combos" style="display:none">
@@ -207,22 +238,6 @@
         <div class="gal-grid" id="galGrid"></div>
     </section>
 
-    <section id="tab-ranking" style="display:none">
-        <div class="filtros" id="filtros">
-            <button class="filtro-btn active" data-filtro="pendientes">Pendientes</button>
-            <button class="filtro-btn" data-filtro="verificados">Verificados</button>
-            <button class="filtro-btn" data-filtro="ocultos">Ocultos</button>
-            <button class="filtro-btn" data-filtro="todos">Todos</button>
-        </div>
-        <div class="barra">
-            <input id="qEnvios" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador">
-            <button class="btn-gamer" id="btnRefrescar"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-        </div>
-        <div id="listaEnvios"></div>
-    </section>
-
-    <section id="tab-reportes" style="display:none"><div id="listaReportes"></div></section>
-
     <section id="tab-inscritos" style="display:none">
         <p class="vacio" style="text-align:left;padding:0 0 14px">Personas inscritas en cada torneo, con el apodo que eligieron. Para cerrar las inscripciones de un torneo, cambia su estado en <b>Contenido → Torneos</b>.</p>
         <div id="listaInscritos"></div>
@@ -257,6 +272,7 @@
     <option value="eventos.html">Eventos</option>
     <option value="torneos.html">Torneos</option>
     <option value="ranking.html">Ranking de duelos</option>
+    <option value="ranking-competitivo.html">Ranking competitivo</option>
     <option value="tierlist.html">Tier list</option>
     <option value="tierlist-competitivo.html">Tier list competitivo</option>
     <option value="registro.html">Registrarse</option>
@@ -269,7 +285,7 @@
 const sb = window.sb;
 const $ = id => document.getElementById(id);
 const toast = m => window.Toast(m);
-const S = { user: null, rol: null, envios: [], reportes: [], perfiles: [], admins: [], jugadores: [], duelos: [], objetos: [], contenido: [], textos: [], galeria: [], rangos: [], inscritos: [], car: 'todas', qg: '', sel: new Set(), elegida: null, elegidaObj: null, picker: null, cont: { sec: 'noticias', edit: null }, qj: '', filtro: 'pendientes', q: '', qu: '' };
+const S = { user: null, rol: null, perfiles: [], admins: [], jugadores: [], jc: [], dc: [], compError: false, qjc: '', duelos: [], objetos: [], contenido: [], textos: [], galeria: [], rangos: [], inscritos: [], car: 'todas', qg: '', sel: new Set(), elegida: null, elegidaObj: null, picker: null, cont: { sec: 'noticias', edit: null }, qj: '', filtro: 'pendientes', q: '', qu: '' };
 
 /* ---------- Utilidades ---------- */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -306,9 +322,7 @@ async function salir() { await sb.auth.signOut(); }
 
 /* ---------- Carga de datos ---------- */
 async function cargarTodo() {
-    const [e, r, p, a, jg, du, ob, ct, tx, ga, rg, ins] = await Promise.all([
-        sb.from('submissions').select('*').order('created_at', { ascending: false }).limit(500),
-        sb.from('reports').select('id, reason, created_at, record_id, submissions(username, streak, evidence_url, hidden)').order('created_at', { ascending: false }),
+    const [p, a, jg, du, ob, ct, tx, ga, rg, ins, jc, dc] = await Promise.all([
         sb.from('perfiles').select('id, usuario, creado_en, rango').order('creado_en', { ascending: false }),
         sb.from('admins').select('user_id, rol'),
         sb.from('jugadores').select('*').order('elo', { ascending: false }),
@@ -318,46 +332,21 @@ async function cargarTodo() {
         sb.from('textos').select('*'),
         sb.from('galeria').select('*').order('creado_en', { ascending: false }).limit(1000),
         sb.from('rangos').select('*').order('orden'),
-        sb.from('inscripciones').select('id, creado_en, torneo_id, perfiles(usuario, apodo), contenido(titulo)').order('creado_en', { ascending: false })
+        sb.from('inscripciones').select('id, creado_en, torneo_id, perfiles(usuario, apodo), contenido(titulo)').order('creado_en', { ascending: false }),
+        sb.from('jugadores_comp').select('*').order('elo', { ascending: false }),
+        sb.from('duelos_comp').select('*').order('jugado_en', { ascending: false }).limit(200)
     ]);
-    if (e.error || r.error || p.error || a.error || jg.error || du.error || ob.error || ct.error || tx.error || ga.error || rg.error || ins.error) toast('Algunos datos no cargaron. ¿Ejecutaste supabase-admin.sql y supabase-elo.sql?');
-    S.envios = e.data || []; S.reportes = r.data || []; S.perfiles = p.data || []; S.admins = a.data || []; S.jugadores = jg.data || []; S.duelos = du.data || []; S.objetos = ob.data || []; S.contenido = ct.data || []; S.textos = tx.data || []; S.galeria = ga.data || []; S.rangos = rg.data || []; S.inscritos = ins.data || [];
+    S.compError = !!(jc.error || dc.error);
+    if (p.error || a.error || jg.error || du.error || ob.error || ct.error || tx.error || ga.error || rg.error || ins.error) toast('Algunos datos no cargaron. ¿Ejecutaste supabase-admin.sql y supabase-elo.sql?');
+    S.perfiles = p.data || []; S.admins = a.data || []; S.jugadores = jg.data || []; S.duelos = du.data || []; S.objetos = ob.data || []; S.contenido = ct.data || []; S.textos = tx.data || []; S.galeria = ga.data || []; S.rangos = rg.data || []; S.inscritos = ins.data || []; S.jc = jc.data || []; S.dc = dc.data || [];
     pintarTodo();
 }
 
 /* ---------- Dibujo ---------- */
-const FILTROS = { pendientes: x => !x.verified && !x.hidden, verificados: x => x.verified && !x.hidden, ocultos: x => x.hidden, todos: () => true };
 
 function pintarStats() {
-    const datos = [[S.envios.filter(FILTROS.pendientes).length, 'Pendientes'], [S.envios.filter(FILTROS.verificados).length, 'Verificados'],
-        [S.envios.filter(FILTROS.ocultos).length, 'Ocultos'], [S.reportes.length, 'Reportes'], [S.perfiles.length, 'Cuentas'], [S.jugadores.length, 'Jugadores'], [S.duelos.filter(d => !d.anulado).length, 'Duelos']];
+    const datos = [[S.perfiles.length, 'Cuentas'], [S.jugadores.length, 'Jugadores'], [S.duelos.filter(d => !d.anulado).length, 'Duelos']];
     $('stats').innerHTML = datos.map(([n, t], i) => `<div class="stat" style="animation-delay:${i * 70}ms"><b>${n}</b><span>${t}</span></div>`).join('');
-}
-function envioHTML(x) {
-    const tags = (x.verified ? '<span class="tag ok">Verificado</span>' : '') + (x.hidden ? '<span class="tag no">Oculto</span>' : '');
-    return `<div class="fila">${miniatura(x.evidence_url) || '<span></span>'}
-        <div><h4>${esc(x.username)} · racha ${x.streak}${tags}</h4><small>${esc(x.season)} · ${fecha(x.created_at)}</small></div>
-        <div class="acc">
-            <button class="btn-gamer btn-ok" data-a="verificar" data-id="${x.id}">${x.verified ? 'Quitar verificación' : 'Verificar'}</button>
-            <button class="btn-gamer" data-a="ocultar" data-id="${x.id}">${x.hidden ? 'Mostrar' : 'Ocultar'}</button>
-            <button class="btn-gamer" data-a="borrar" data-id="${x.id}">Eliminar</button></div></div>`;
-}
-function pintarEnvios() {
-    const q = S.q.trim().toLowerCase();
-    const lista = S.envios.filter(FILTROS[S.filtro]).filter(x => x.username.toLowerCase().includes(q));
-    $('listaEnvios').innerHTML = lista.length ? lista.map(envioHTML).join('') : '<p class="vacio">No hay envíos en esta vista.</p>';
-}
-function reporteHTML(r) {
-    const s = r.submissions || {};
-    return `<div class="fila">${miniatura(s.evidence_url) || '<span></span>'}
-        <div><h4>${esc(s.username || 'Envío eliminado')} · racha ${s.streak ?? '?'}${s.hidden ? '<span class="tag no">Oculto</span>' : ''}</h4>
-            <small>«${esc(r.reason)}» · ${fecha(r.created_at)}</small></div>
-        <div class="acc">
-            <button class="btn-gamer" data-a="rep-ocultar" data-id="${r.id}">Ocultar envío</button>
-            <button class="btn-gamer" data-a="rep-descartar" data-id="${r.id}">Descartar</button></div></div>`;
-}
-function pintarReportes() {
-    $('listaReportes').innerHTML = S.reportes.length ? S.reportes.map(reporteHTML).join('') : '<p class="vacio">No hay reportes pendientes. 🎉</p>';
 }
 function pintarUsuarios() {
     const roles = Object.fromEntries(S.admins.map(a => [a.user_id, a.rol]));
@@ -394,6 +383,106 @@ function pintarElo() {
     }).join('');
     $('listaElo').innerHTML = html || '<p class="vacio">Aún no hay jugadores. Añade el primero arriba.</p>';
 }
+
+/* ---------- Ranking competitivo: jugadores, duelos y combinación propios ---------- */
+function nombreC(id) { const j = S.jc.find(x => x.id === id); return j ? j.nombre : '¿?'; }
+function comboMiniC(j) {
+    const imgs = [j.objeto1, j.objeto2, j.objeto3].map(id => id && S.objetos.find(o => String(o.id) === String(id))).filter(Boolean)
+        .map(o => `<img src="${esc(o.imagen_url)}" alt="${esc(o.nombre)}" title="${esc(o.nombre)}" loading="lazy">`).join('');
+    return (imgs ? `<span class="mini">${imgs}</span>` : '') + (j.clase ? `<span class="tag cl">${esc(j.clase)}</span>` : '');
+}
+function pintarComp() {
+    const q = S.qjc.trim().toLowerCase();
+    const orden = [...S.jc].sort((a, b) => b.elo - a.elo);
+    const html = orden.map((j, i) => ({ j, pos: i + 1 })).filter(x => x.j.nombre.toLowerCase().includes(q)).map(({ j, pos }) => {
+        const [txt, cls] = estadoJugador(j), n = j.victorias + j.derrotas, pct = n ? Math.round(100 * j.victorias / n) : 0;
+        return `<div class="fila sin-img"><div><h4>#${pos} ${esc(j.nombre)} · Elo ${Math.round(j.elo)}<span class="tag ${cls}">${txt}</span>${comboMiniC(j)}</h4>
+            <small>${j.victorias}V - ${j.derrotas}D (${pct}%) · ${j.ultimo_duelo ? 'último duelo: ' + fecha(j.ultimo_duelo) : 'sin duelos'}</small></div>
+            <div class="acc"><button class="btn-gamer" data-a="jc-renombrar" data-id="${j.id}">Renombrar</button><button class="btn-gamer" data-a="jc-borrar" data-id="${j.id}">Eliminar</button></div></div>`;
+    }).join('');
+    $('listaJc').innerHTML = html || (S.compError
+        ? '<p class="vacio">No se pudo leer la lista. Ejecuta <b>supabase-ranking-competitivo.sql</b> en Supabase.</p>'
+        : '<p class="vacio">El ranking competitivo está vacío. Añade el primer jugador arriba.</p>');
+    const admin = Object.fromEntries(S.perfiles.map(p => [p.id, p.usuario]));
+    $('listaDuelosC').innerHTML = S.dc.map(d => `<div class="fila sin-img"><div>
+        <h4>${esc(nombreC(d.jugador_a))} vs ${esc(nombreC(d.jugador_b))} · ganó ${esc(nombreC(d.ganador))}${d.anulado ? '<span class="tag no">Anulado</span>' : ''}</h4>
+        <small>${esc(d.evento || 'Sin evento')} · ${fecha(d.jugado_en)} · registró: ${esc(admin[d.registrado_por] || 'admin')}${d.evidencia_url ? ' · <a href="' + esc(safeUrl(d.evidencia_url) || '#') + '" target="_blank" rel="noopener noreferrer">evidencia</a>' : ''}</small></div>
+        <div class="acc">${d.anulado ? '' : `<button class="btn-gamer" data-a="dc-anular" data-id="${d.id}">Anular</button>`}</div></div>`).join('')
+        || '<p class="vacio">Todavía no hay duelos competitivos registrados.</p>';
+    // selectores
+    const orden2 = [...S.jc].sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const ops = orden2.map(j => `<option value="${j.id}">${esc(j.nombre)}</option>`).join('');
+    ['selCA', 'selCB'].forEach((id, i) => { const p = $(id).value; $(id).innerHTML = '<option value="">' + (i ? 'Jugador B' : 'Jugador A') + '</option>' + ops; if (p) $(id).value = p; });
+    actualizarGanadorC();
+    const ids = ['ccJug', 'ccO1', 'ccO2', 'ccO3'], previo = ids.map(id => $(id).value);
+    const obj = S.objetos.map(o => `<option value="${o.id}">${esc(o.nombre)}</option>`).join('');
+    $('ccJug').innerHTML = '<option value="">Jugador</option>' + ops;
+    [1, 2, 3].forEach(n => { $('ccO' + n).innerHTML = `<option value="">Objeto ${n}</option>` + obj; });
+    ids.forEach((id, i) => { if (previo[i]) $(id).value = previo[i]; });
+}
+function actualizarGanadorC() {
+    const a = $('selCA'), b = $('selCB'), previo = $('selCG').value;
+    $('selCG').innerHTML = '<option value="">Ganador</option>'
+        + [a, b].filter(s => s.value).map(s => `<option value="${s.value}">${esc(s.options[s.selectedIndex].text)}</option>`).join('');
+    if (previo && [a.value, b.value].includes(previo)) $('selCG').value = previo;
+}
+async function agregarJugadorC() {
+    const n = $('nuevoJc').value.trim().replace(/\s+/g, ' ');
+    if (n.length < 2 || n.length > 30) { toast('El nombre debe tener entre 2 y 30 caracteres.'); return; }
+    const { error } = await sb.from('jugadores_comp').insert({ nombre: n });
+    if (error) { toast(error.code === '23505' ? 'Ese jugador ya existe en el competitivo.' : 'No se pudo añadir. ¿Ejecutaste supabase-ranking-competitivo.sql?'); return; }
+    $('nuevoJc').value = ''; toast('Jugador competitivo añadido.'); cargarTodo();
+}
+async function renombrarJugadorC(id) {
+    const j = S.jc.find(x => x.id === id); if (!j) return;
+    const nuevo = (prompt(`Nuevo nombre para "${j.nombre}":`, j.nombre) || '').trim();
+    if (!nuevo || nuevo === j.nombre) return;
+    if (nuevo.length < 2 || nuevo.length > 30) { toast('El nombre debe tener entre 2 y 30 caracteres.'); return; }
+    const { data, error } = await sb.from('jugadores_comp').update({ nombre: nuevo }).eq('id', id).select();
+    if (error || !data.length) { toast(error && error.code === '23505' ? 'Ya existe un jugador con ese nombre.' : 'No se pudo cambiar el nombre.'); return; }
+    toast('Nombre cambiado.'); await cargarTodo();
+}
+async function borrarJugadorC(id) {
+    const j = S.jc.find(x => x.id === id); if (!j) return;
+    if (!confirm(`¿Eliminar a ${j.nombre} del ranking competitivo? También se borran sus duelos competitivos y el Elo de sus rivales se recalcula. No se puede deshacer.`)) return;
+    const { data, error } = await sb.from('jugadores_comp').delete().eq('id', id).select();
+    if (error || !data.length) { toast('No se pudo eliminar.'); return; }
+    toast('Jugador eliminado.'); await cargarTodo();
+}
+async function registrarDueloC(e) {
+    e.preventDefault();
+    const a = $('selCA').value, b = $('selCB').value, g = $('selCG').value, evi = $('dcEvi').value.trim();
+    if (!a || !b || a === b) { toast('Elige dos jugadores distintos.'); return; }
+    if (!g) { toast('Elige quién ganó.'); return; }
+    if (evi && !safeUrl(evi)) { toast('El enlace de evidencia no es válido.'); return; }
+    const fila = { jugador_a: a, jugador_b: b, ganador: g, evento: $('dcEvento').value.trim() || null, evidencia_url: evi || null,
+        jugado_en: $('dcFecha').value ? new Date($('dcFecha').value).toISOString() : new Date().toISOString() };
+    const { error } = await sb.from('duelos_comp').insert(fila);
+    if (error) { toast('No se pudo registrar el duelo.'); return; }
+    $('formDueloC').reset(); toast('Duelo competitivo registrado. El Elo se recalculó.'); await cargarTodo();
+}
+async function anularDueloC(id) {
+    if (!confirm('¿Anular este duelo? El Elo de los dos jugadores se recalculará sin él.')) return;
+    const { data, error } = await sb.from('duelos_comp').update({ anulado: true }).eq('id', id).select();
+    if (error || !data.length) { toast('No se pudo anular.'); return; }
+    toast('Duelo anulado.'); await cargarTodo();
+}
+function cargarComboJugadorC() {
+    const j = S.jc.find(x => x.id === $('ccJug').value);
+    $('ccClase').value = j && j.clase ? j.clase : '';
+    [1, 2, 3].forEach(n => { $('ccO' + n).value = (j && j['objeto' + n]) || ''; });
+}
+async function guardarComboC(e) {
+    e.preventDefault();
+    const id = $('ccJug').value;
+    if (!id) { toast('Elige un jugador.'); return; }
+    const cambio = { clase: $('ccClase').value.trim() || null, objeto1: $('ccO1').value || null, objeto2: $('ccO2').value || null, objeto3: $('ccO3').value || null };
+    const { data, error } = await sb.from('jugadores_comp').update(cambio).eq('id', id).select();
+    if (error || !data.length) { toast('No se pudo guardar la combinación.'); return; }
+    toast('Combinación guardada.'); await cargarTodo();
+}
+
+
 function nombreJ(id) { const j = S.jugadores.find(x => x.id === id); return j ? j.nombre : '¿?'; }
 function pintarDuelos() {
     const admin = Object.fromEntries(S.perfiles.map(p => [p.id, p.usuario]));
@@ -843,29 +932,9 @@ async function quitarInscrito(id) {
     S.inscritos = S.inscritos.filter(x => x.id !== id); pintarInscritos(); toast('Inscripción quitada.');
 }
 
-function pintarTodo() { pintarStats(); pintarElo(); pintarDuelos(); poblarSelects(); pintarObjetos(); poblarCombo(); pintarListaCont(); pintarGaleria(); pintarRangos(); pintarInscritos(); if (!$('camposCont').innerHTML) pintarFormCont(); pintarEnvios(); pintarReportes(); pintarUsuarios(); }
+function pintarTodo() { pintarStats(); pintarElo(); pintarDuelos(); pintarComp(); poblarSelects(); pintarObjetos(); poblarCombo(); pintarListaCont(); pintarGaleria(); pintarRangos(); pintarInscritos(); if (!$('camposCont').innerHTML) pintarFormCont(); pintarUsuarios(); }
 
 /* ---------- Acciones (siempre se comprueba que la base de datos las aceptó) ---------- */
-async function actualizarEnvio(id, cambio) {
-    const { data, error } = await sb.from('submissions').update(cambio).eq('id', id).select();
-    if (error || !data.length) { toast('No se pudo guardar el cambio.'); return false; }
-    const x = S.envios.find(e => e.id === id); if (x) Object.assign(x, cambio);
-    return true;
-}
-async function borrarEnvio(x) {
-    if (!confirm(`¿Eliminar para siempre la racha ${x.streak} de ${x.username}? No se puede deshacer.`)) return;
-    const { data, error } = await sb.from('submissions').delete().eq('id', x.id).select();
-    if (error || !data.length) { toast('No se pudo eliminar.'); return; }
-    const i = (x.evidence_url || '').indexOf('/comprobantes/');
-    if (i >= 0) await sb.storage.from('comprobantes').remove([decodeURIComponent(x.evidence_url.slice(i + 14))]);
-    S.envios = S.envios.filter(e => e.id !== x.id); S.reportes = S.reportes.filter(r => r.record_id !== x.id);
-    pintarTodo(); toast('Envío eliminado.');
-}
-async function quitarReporte(id) {
-    const { data, error } = await sb.from('reports').delete().eq('id', id).select();
-    if (error || !data.length) { toast('No se pudo cerrar el reporte.'); return false; }
-    S.reportes = S.reportes.filter(r => String(r.id) !== String(id)); return true;
-}
 async function cambiarAdmin(userId, hacer) {
     const q = hacer ? sb.from('admins').insert({ user_id: userId, rol: 'admin' }).select()
                     : sb.from('admins').delete().eq('user_id', userId).select();
@@ -875,15 +944,9 @@ async function cambiarAdmin(userId, hacer) {
     pintarUsuarios(); toast(hacer ? 'Nuevo admin añadido.' : 'Admin quitado.');
 }
 async function manejarAccion(a, id) {
-    const x = S.envios.find(e => e.id === id);
-    if (a === 'verificar' && x) await actualizarEnvio(id, { verified: !x.verified });
-    else if (a === 'ocultar' && x) await actualizarEnvio(id, { hidden: !x.hidden });
-    else if (a === 'borrar' && x) return borrarEnvio(x);
-    else if (a === 'rep-descartar') await quitarReporte(id);
-    else if (a === 'rep-ocultar') {
-        const r = S.reportes.find(r => String(r.id) === id);
-        if (r && await actualizarEnvio(r.record_id, { hidden: true })) await quitarReporte(id);
-    }
+    if (a === 'jc-renombrar') return renombrarJugadorC(id);
+    else if (a === 'jc-borrar') return borrarJugadorC(id);
+    else if (a === 'dc-anular') return anularDueloC(id);
     else if (a === 'anular-duelo') return anularDuelo(id);
     else if (a === 'renombrar-jug') return renombrarJugador(id);
     else if (a === 'rango-guardar') return guardarRango(+id);
@@ -911,11 +974,16 @@ function activar(contenedor, atributo, valor) {
 function bind() {
     $('adminForm').addEventListener('submit', entrar);
     $('btnSalir').addEventListener('click', salir);
-    $('qEnvios').addEventListener('input', e => { S.q = e.target.value; pintarEnvios(); });
     $('qUsuarios').addEventListener('input', e => { S.qu = e.target.value; pintarUsuarios(); });
     $('listaUsuarios').addEventListener('change', e => { const s = e.target.closest('[data-rango-de]'); if (s) asignarRango(s.dataset.rangoDe, +s.value); });
     $('qJug').addEventListener('input', e => { S.qj = e.target.value; pintarElo(); });
     $('btnAddJug').addEventListener('click', agregarJugador);
+    $('btnAddJc').addEventListener('click', agregarJugadorC);
+    $('qJc').addEventListener('input', e => { S.qjc = e.target.value; pintarComp(); });
+    $('formDueloC').addEventListener('submit', registrarDueloC);
+    $('selCA').addEventListener('change', actualizarGanadorC); $('selCB').addEventListener('change', actualizarGanadorC);
+    $('formComboC').addEventListener('submit', guardarComboC);
+    $('ccJug').addEventListener('change', cargarComboJugadorC);
     $('formObjeto').addEventListener('submit', subirObjeto);
     $('formCombo').addEventListener('submit', guardarCombo);
     $('cJug').addEventListener('change', cargarComboJugador);
@@ -936,14 +1004,12 @@ function bind() {
     $('formDuelo').addEventListener('submit', registrarDuelo);
     $('selA').addEventListener('change', actualizarGanador); $('selB').addEventListener('change', actualizarGanador);
     $('panel').addEventListener('click', e => {
-        const t = e.target.closest('[data-tab], [data-filtro], [data-sec], [data-a], #btnRefrescar');
+        const t = e.target.closest('[data-tab], [data-sec], [data-a]');
         if (!t) return;
-        if (t.id === 'btnRefrescar') return cargarTodo();
         if (t.dataset.tab) {
-            ['elo', 'duelos', 'combos', 'contenido', 'galeria', 'rangos', 'inscritos', 'ranking', 'reportes', 'usuarios'].forEach(n => mostrar($('tab-' + n), n === t.dataset.tab));
+            ['elo', 'duelos', 'compet', 'combos', 'contenido', 'galeria', 'rangos', 'inscritos', 'usuarios'].forEach(n => mostrar($('tab-' + n), n === t.dataset.tab));
             return activar('tabs', 'tab', t.dataset.tab);
         }
-        if (t.dataset.filtro) { S.filtro = t.dataset.filtro; activar('filtros', 'filtro', S.filtro); return pintarEnvios(); }
         if (t.dataset.sec) { S.cont.sec = t.dataset.sec; S.cont.edit = null; return pintarFormCont(); }
         manejarAccion(t.dataset.a, t.dataset.id);
     });
