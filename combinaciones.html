@@ -27,7 +27,7 @@
         .cb-autor { color: #888; font-size: 12px; }
         .cb-autor b { color: #fff; }
         .cb-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
-        .cb-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .cb-video video, .cb-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .cb-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
         .cb-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: #fff; font: 700 12px "Montserrat", sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
         .cb-btn:hover { background: var(--rojo); border-color: var(--rojo); }
@@ -45,6 +45,10 @@
         .cb-campo input:focus, .cb-campo textarea:focus { outline: none; border-color: var(--rojo); }
         .cb-ayuda { display: block; margin-top: 4px; color: #888; font-size: 12px; }
         .cb-prev { display: none; width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-top: 8px; background: #000; }
+        .cb-prog { display: none; margin-bottom: 12px; }
+        .cb-prog div { height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+        .cb-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff0033, #6a00ff); transition: width .2s; }
+        .cb-prog small { color: #aaa; }
         .cb-error { min-height: 18px; margin-bottom: 8px; color: #ff4d6d; font-size: 13px; font-weight: 600; }
         .cb-comentarios { display: grid; gap: 10px; margin-bottom: 16px; max-height: 42vh; overflow-y: auto; }
         .cb-com { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
@@ -122,8 +126,9 @@
             <span class="cb-ayuda">Imagen JPG, PNG, WEBP o GIF de máximo 5 MB.</span>
             <img class="cb-prev" id="cbPrev" alt="Vista previa"></div>
         <div class="cb-campo"><label for="cbVideo">VIDEO JUGANDO CON LA COMBINACIÓN (OPCIONAL)</label>
-            <input type="url" id="cbVideo" maxlength="300" placeholder="https://www.youtube.com/watch?v=…">
-            <span class="cb-ayuda">Pega el enlace de tu video (YouTube u otra web con https).</span></div>
+            <input type="file" id="cbVideo" accept="video/mp4,video/webm,video/quicktime">
+            <span class="cb-ayuda">Archivo MP4, WEBM o MOV de máximo 200 MB (el límite real depende del plan de Supabase).</span></div>
+        <div class="cb-prog" id="cbProg"><div><i id="cbProgBarra"></i></div><small id="cbProgTxt"></small></div>
         <p class="cb-error" id="cbError" role="alert"></p>
         <button type="submit" class="cb-btn fuerte" id="cbEnviar" style="width:100%;justify-content:center;padding:12px">Publicar combinación</button>
     </form>
@@ -205,6 +210,7 @@
 </footer>
  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.1.0/dist/tus.min.js"></script>
 <script src="auth.js"></script>
 <script src="script.js"></script>
 
@@ -219,6 +225,7 @@
     const aviso = m => (window.Toast ? window.Toast(m) : alert(m));
     let yo = null, combos = [], comboAbierto = null;
 
+    const urlVideo = p => sb.storage.from('combos-video').getPublicUrl(p).data.publicUrl;
     const urlFoto = p => sb.storage.from('combos').getPublicUrl(p).data.publicUrl;
     function ytId(u) {
         const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i.exec(u || '');
@@ -246,7 +253,7 @@
         $('cbVacio').hidden = true;
         $('cbGrid').innerHTML = lista.map(c => {
             const yt = ytId(c.video_url);
-            const video = yt ? `<button type="button" class="cb-btn" data-a="video" data-id="${esc(c.id)}"><i class="fa-solid fa-circle-play"></i> Ver video</button>`
+            const video = c.video_path ? `<button type="button" class="cb-btn" data-a="video" data-id="${esc(c.id)}"><i class="fa-solid fa-circle-play"></i> Ver video</button>` : yt ? `<button type="button" class="cb-btn" data-a="video" data-id="${esc(c.id)}"><i class="fa-solid fa-circle-play"></i> Ver video</button>`
                 : httpsOk(c.video_url) ? `<a class="cb-btn" href="${esc(c.video_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-play"></i> Ver video</a>` : '';
             const mio = yo && yo.id === c.usuario_id;
             return `<article class="cb-card" data-card="${esc(c.id)}">
@@ -270,15 +277,20 @@
         if (a === 'zoom') { $('cbZoomImg').src = urlFoto(c.imagen_path); $('cbZoom').classList.add('abierto'); }
         else if (a === 'foro') abrirForo(c);
         else if (a === 'video') {
-            const yt = ytId(c.video_url); if (!yt) return;
             const acc = b.closest('.cb-acc');
             const caja = document.createElement('div'); caja.className = 'cb-video';
-            caja.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1" title="Video de ${esc(c.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+            if (c.video_path) {
+                caja.innerHTML = `<video controls autoplay playsinline preload="metadata" src="${esc(urlVideo(c.video_path))}"></video>`;
+            } else {
+                const yt = ytId(c.video_url); if (!yt) return;
+                caja.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1" title="Video de ${esc(c.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+            }
             acc.parentNode.insertBefore(caja, acc); b.remove();
         }
         else if (a === 'borrar') {
             if (!confirm('¿Eliminar tu combinación «' + c.nombre + '»? También se borran sus comentarios.')) return;
             await sb.storage.from('combos').remove([c.imagen_path]);
+            if (c.video_path) await sb.storage.from('combos-video').remove([c.video_path]);
             const { data, error } = await sb.from('combos_miembros').delete().eq('id', c.id).select();
             if (error || !data.length) { aviso('No se pudo eliminar.'); return; }
             aviso('Combinación eliminada.'); cargar();
@@ -296,10 +308,46 @@
         if (!f) { img.style.display = 'none'; return; }
         img.src = URL.createObjectURL(f); img.style.display = 'block';
     }
+    const MAX_VIDEO = 200 * 1024 * 1024;
+    async function subirVideo(ruta, archivo, alProgreso) {
+        const { data } = await sb.auth.getSession();
+        const token = data.session && data.session.access_token;
+        if (!token) throw new Error('sin sesión');
+        if (window.tus) {
+            return new Promise((ok, mal) => new tus.Upload(archivo, {
+                endpoint: `${sb.supabaseUrl}/storage/v1/upload/resumable`,
+                retryDelays: [0, 3000, 5000, 10000, 20000],
+                headers: { authorization: 'Bearer ' + token, apikey: sb.supabaseKey, 'x-upsert': 'false' },
+                uploadDataDuringCreation: true, removeFingerprintOnSuccess: true, chunkSize: 6 * 1024 * 1024,
+                metadata: { bucketName: 'combos-video', objectName: ruta, contentType: archivo.type, cacheControl: '3600' },
+                onError: er => { const r = er && er.originalResponse; mal(new Error('HTTP ' + (r && r.getStatus ? r.getStatus() : '?') + ' ' + ((r && r.getBody && r.getBody()) || er.message || er))); },
+                onProgress: (hecho, total) => alProgreso(hecho / total),
+                onSuccess: () => ok()
+            }).start());
+        }
+        return new Promise((ok, mal) => {
+            const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', archivo);
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${sb.supabaseUrl}/storage/v1/object/combos-video/${ruta.split('/').map(encodeURIComponent).join('/')}`);
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token); xhr.setRequestHeader('apikey', sb.supabaseKey);
+            xhr.upload.onprogress = e => { if (e.lengthComputable) alProgreso(e.loaded / e.total); };
+            xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? ok() : mal(new Error('HTTP ' + xhr.status + ' ' + xhr.responseText));
+            xhr.onerror = () => mal(new Error('Se cortó la conexión'));
+            xhr.send(fd);
+        });
+    }
+    function explicarError(e) {
+        const t = String((e && e.message) || e || '');
+        if (/413|too large|maximum allowed|exceeded/i.test(t)) return 'El archivo supera el tamaño máximo permitido. Prueba con uno más liviano.';
+        if (/row-level security|403|unauthorized|violates/i.test(t)) return 'No tienes permiso para subir. Cierra sesión, vuelve a entrar e inténtalo otra vez.';
+        if (/bucket not found|404/i.test(t)) return 'Falta activar el almacenamiento de videos. Avisa a un admin (supabase-combinaciones-video.sql).';
+        if (/mime|not supported|415/i.test(t)) return 'Formato de archivo no permitido.';
+        return 'No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.';
+    }
     async function publicar(ev) {
         ev.preventDefault();
         const nombre = $('cbNombre').value.trim().replace(/\s+/g, ' '), clase = $('cbClase').value.trim().replace(/\s+/g, ' ');
-        const trajes = $('cbTrajes').value.trim().replace(/\s+/g, ' '), video = $('cbVideo').value.trim(), f = $('cbFoto').files[0];
+        const trajes = $('cbTrajes').value.trim().replace(/\s+/g, ' '), f = $('cbFoto').files[0], v = $('cbVideo').files[0];
         const err = m => { $('cbError').textContent = m; };
         if (nombre.length < 2) return err('Escribe el nombre de la combinación (mínimo 2 letras).');
         if (clase.length < 2) return err('Escribe la clase.');
@@ -307,20 +355,31 @@
         if (!f) return err('Elige la captura de tu combinación.');
         if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return err('La captura debe ser JPG, PNG, WEBP o GIF.');
         if (f.size > 5 * 1024 * 1024) return err('La imagen pesa más de 5 MB. Redúcela e inténtalo otra vez.');
-        if (video && !httpsOk(video)) return err('El enlace del video debe empezar con https://');
+        if (v && !/^video\/(mp4|webm|quicktime)$/.test(v.type)) return err('El video debe ser MP4, WEBM o MOV.');
+        if (v && v.size > MAX_VIDEO) return err('El video pesa más de 200 MB. Comprímelo e inténtalo otra vez.');
         const btn = $('cbEnviar'); btn.disabled = true; btn.textContent = 'Publicando…'; err('');
-        const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[f.type];
-        const ruta = yo.id + '/' + crypto.randomUUID() + '.' + ext;
+        const extI = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[f.type];
+        const extV = v ? { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }[v.type] : '';
+        const rutaI = yo.id + '/' + crypto.randomUUID() + '.' + extI, rutaV = v ? yo.id + '/' + crypto.randomUUID() + '.' + extV : null;
+        let subioI = false, subioV = false;
         try {
-            const sube = await sb.storage.from('combos').upload(ruta, f, { contentType: f.type, cacheControl: '3600' });
+            const sube = await sb.storage.from('combos').upload(rutaI, f, { contentType: f.type, cacheControl: '3600' });
             if (sube.error) throw sube.error;
-            const { error } = await sb.from('combos_miembros').insert({ nombre, clase, trajes, video_url: video || null, imagen_path: ruta });
-            if (error) { await sb.storage.from('combos').remove([ruta]); throw error; }
+            subioI = true;
+            if (v) {
+                $('cbProg').style.display = 'block';
+                await subirVideo(rutaV, v, p => { $('cbProgBarra').style.width = Math.round(p * 100) + '%'; $('cbProgTxt').textContent = 'Subiendo video… ' + Math.round(p * 100) + '%'; });
+                subioV = true;
+            }
+            const { error } = await sb.from('combos_miembros').insert({ nombre, clase, trajes, imagen_path: rutaI, video_path: rutaV });
+            if (error) throw error;
             $('cbForm').reset(); $('cbPrev').style.display = 'none'; cerrarSubir(); aviso('✔ Combinación publicada.'); cargar();
         } catch (e) {
             console.error(e);
-            err('No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.');
-        } finally { btn.disabled = false; btn.textContent = 'Publicar combinación'; }
+            if (subioI) sb.storage.from('combos').remove([rutaI]);
+            if (subioV) sb.storage.from('combos-video').remove([rutaV]);
+            err(explicarError(e));
+        } finally { btn.disabled = false; btn.textContent = 'Publicar combinación'; $('cbProg').style.display = 'none'; $('cbProgBarra').style.width = '0'; }
     }
 
     /* ---------- Foro ---------- */
