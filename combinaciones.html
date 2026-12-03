@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUARIDA DRACONICA | Combinaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/56663d21c5.js" crossorigin="anonymous"></script>
+    <link rel="shortcut icon" href="imagenes/favicon.png" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .cb-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 22px; }
+        .cb-barra input, .cb-barra select { flex: 1 1 180px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(255,255,255,.04); color: #fff; font: 500 14px "Montserrat", sans-serif; }
+        .cb-barra select option { background: #14002b; }
+        .cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+        .cb-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+        .cb-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(255,0,51,.2); }
+        .cb-foto { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #0b0016; cursor: zoom-in; }
+        .cb-cuerpo { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
+        .cb-cuerpo h4 { font: 900 16px "Orbitron", sans-serif; overflow-wrap: anywhere; }
+        .cb-clase { align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: rgba(0,229,255,.12); color: var(--cian); font: 700 11px "Orbitron", sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+        .cb-trajes { color: #ddd; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+        .cb-trajes b { color: var(--cian); font-weight: 700; }
+        .cb-autor { color: #888; font-size: 12px; }
+        .cb-autor b { color: #fff; }
+        .cb-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+        .cb-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .cb-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+        .cb-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: #fff; font: 700 12px "Montserrat", sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .cb-btn:hover { background: var(--rojo); border-color: var(--rojo); }
+        .cb-btn.fuerte { background: var(--rojo); border-color: var(--rojo); }
+        .cb-vacio { text-align: center; color: #aaa; padding: 40px 10px; }
+        .cb-modal { position: fixed; inset: 0; z-index: 950; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.85); }
+        .cb-modal.abierto { display: flex; }
+        .cb-caja { width: min(560px, 100%); max-height: 92vh; overflow-y: auto; padding: 24px; background: var(--panel); border: 1px solid var(--borde); border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.6); position: relative; }
+        .cb-caja h3 { font: 900 18px "Orbitron", sans-serif; margin-bottom: 14px; padding-right: 34px; overflow-wrap: anywhere; }
+        .cb-x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--rojo); color: #fff; cursor: pointer; }
+        .cb-campo { margin-bottom: 14px; }
+        .cb-campo label { display: block; margin-bottom: 6px; font: 700 11px "Orbitron", sans-serif; letter-spacing: 1px; color: var(--cian); }
+        .cb-campo input, .cb-campo textarea { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(255,255,255,.04); color: #fff; font: 500 14px "Montserrat", sans-serif; }
+        .cb-campo textarea { min-height: 80px; resize: vertical; }
+        .cb-campo input:focus, .cb-campo textarea:focus { outline: none; border-color: var(--rojo); }
+        .cb-ayuda { display: block; margin-top: 4px; color: #888; font-size: 12px; }
+        .cb-prev { display: none; width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-top: 8px; background: #000; }
+        .cb-error { min-height: 18px; margin-bottom: 8px; color: #ff4d6d; font-size: 13px; font-weight: 600; }
+        .cb-comentarios { display: grid; gap: 10px; margin-bottom: 16px; max-height: 42vh; overflow-y: auto; }
+        .cb-com { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+        .cb-com-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #888; margin-bottom: 4px; }
+        .cb-com-cab b { color: var(--cian); font-size: 13px; }
+        .cb-com-cab button { margin-left: auto; background: none; border: 0; color: #ff4d6d; cursor: pointer; font: 700 11px "Montserrat", sans-serif; }
+        .cb-com p { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+        .cb-zoom { position: fixed; inset: 0; z-index: 960; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.92); padding: 16px; cursor: zoom-out; }
+        .cb-zoom.abierto { display: flex; }
+        .cb-zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+    </style>
+</head>
+<body>
+ 
+<!-- ══ MODAL LOGIN ════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+    <form class="modal-caja" id="modalForm" novalidate>
+        <button type="button" class="modal-cerrar" id="modalCerrar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h3 class="modal-titulo">Iniciar <span>Sesión</span></h3>
+        <div class="modal-campo">
+            <label for="loginUsuario">Usuario</label>
+            <input type="text" id="loginUsuario" placeholder="Pepito_Perez23" autocomplete="username">
+            <span class="modal-error" id="errorUsuario"></span>
+        </div>
+        <div class="modal-campo">
+            <label for="loginPassword">Contraseña</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+            <span class="modal-error" id="errorPassword"></span>
+        </div>
+        <button type="submit" class="modal-submit">Entrar</button>
+        <p class="modal-pie">¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a></p>
+    </form>
+</div>
+ 
+<!-- ══ NAVBAR ═════════════════════════════════════════════ -->
+<header class="navbar-gamer">
+    <a href="index.html" class="logo">GUARIDA <span>DRACONICA</span></a>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+    <nav>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="noticias.html">Draconica Clan</a></li>
+            <li><a href="eventos.html">Eventos</a></li>
+            <li><a href="torneos.html">Torneos</a></li>
+            <li><a href="ranking.html">Ranking de duelos</a></li>
+            <li><a href="ranking-competitivo.html">Ranking competitivo</a></li>
+            <li><a href="tierlist.html">Tier list</a></li>
+            <li><a href="peliculas.html">Películas</a></li>
+            <li><a href="combinaciones.html" class="active">Combinaciones</a></li>
+        </ul>
+    </nav>
+    <div class="nav-actions">
+        <button class="btn-gamer btn-login" id="btnEntrar">Entrar</button>
+        <a href="registro.html" class="btn-gamer btn-register">Registrarse</a>
+    </div>
+</header>
+ 
+<!-- ══ MODAL SUBIR ═══════════════════════════════════════ -->
+<div class="cb-modal" id="cbSubirModal" role="dialog" aria-modal="true" aria-label="Subir combinación">
+    <form class="cb-caja" id="cbForm" novalidate>
+        <button type="button" class="cb-x" id="cbSubirCerrar" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+        <h3>Subir mi <span style="color:var(--rojo)">combinación</span></h3>
+        <div class="cb-campo"><label for="cbNombre">NOMBRE DE LA COMBINACIÓN</label>
+            <input type="text" id="cbNombre" maxlength="60" placeholder="Ej. Sombra veloz"></div>
+        <div class="cb-campo"><label for="cbClase">CLASE</label>
+            <input type="text" id="cbClase" maxlength="30" list="cbClases" placeholder="Ej. Ladrón, Alto Mago…">
+            <datalist id="cbClases"></datalist></div>
+        <div class="cb-campo"><label for="cbTrajes">NOMBRE DE LOS TRAJES</label>
+            <input type="text" id="cbTrajes" maxlength="200" placeholder="Ej. Capa de sombras, Botas de ceniza, Anillo carmesí">
+            <span class="cb-ayuda">Escribe los nombres separados por comas.</span></div>
+        <div class="cb-campo"><label for="cbFoto">CAPTURA DE LA COMBINACIÓN</label>
+            <input type="file" id="cbFoto" accept="image/png,image/jpeg,image/webp,image/gif">
+            <span class="cb-ayuda">Imagen JPG, PNG, WEBP o GIF de máximo 5 MB.</span>
+            <img class="cb-prev" id="cbPrev" alt="Vista previa"></div>
+        <div class="cb-campo"><label for="cbVideo">VIDEO JUGANDO CON LA COMBINACIÓN (OPCIONAL)</label>
+            <input type="url" id="cbVideo" maxlength="300" placeholder="https://www.youtube.com/watch?v=…">
+            <span class="cb-ayuda">Pega el enlace de tu video (YouTube u otra web con https).</span></div>
+        <p class="cb-error" id="cbError" role="alert"></p>
+        <button type="submit" class="cb-btn fuerte" id="cbEnviar" style="width:100%;justify-content:center;padding:12px">Publicar combinación</button>
+    </form>
+</div>
+
+<!-- ══ MODAL FORO ════════════════════════════════════════ -->
+<div class="cb-modal" id="cbForoModal" role="dialog" aria-modal="true" aria-label="Foro">
+    <div class="cb-caja">
+        <button type="button" class="cb-x" id="cbForoCerrar" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+        <h3><i class="fa-solid fa-comments"></i> Foro: <span id="cbForoTitulo"></span></h3>
+        <div class="cb-comentarios" id="cbComentarios"></div>
+        <form id="cbComForm" novalidate>
+            <div class="cb-campo"><label for="cbComTexto">TU COMENTARIO</label>
+                <textarea id="cbComTexto" maxlength="500" placeholder="Escribe tu comentario…"></textarea></div>
+            <p class="cb-error" id="cbComError" role="alert"></p>
+            <button type="submit" class="cb-btn fuerte" id="cbComEnviar">Comentar</button>
+        </form>
+        <p class="cb-ayuda" id="cbComLogin" hidden>Inicia sesión para comentar.</p>
+    </div>
+</div>
+
+<div class="cb-zoom" id="cbZoom"><img id="cbZoomImg" alt="Captura ampliada"></div>
+
+<!-- ══ PAGE HERO ══════════════════════════════════════════ -->
+<div class="page-hero">
+    <span class="seccion-eyebrow"><i class="fa-solid fa-shield-halved"></i> COMUNIDAD</span>
+    <h2>Combinaciones de <span>miembros</span></h2>
+    <p>Comparte tu mejor combinación con una captura, la clase, el nombre de los trajes y un video jugando. Cada combinación tiene su foro para comentar.</p>
+</div>
+
+<!-- ══ CONTENIDO ══════════════════════════════════════════ -->
+<section class="seccion">
+    <div class="cb-barra">
+        <input type="search" id="cbBuscar" placeholder="Buscar por nombre, traje o jugador" aria-label="Buscar">
+        <select id="cbFiltroClase" aria-label="Filtrar por clase"><option value="">Todas las clases</option></select>
+        <button type="button" class="cb-btn fuerte" id="cbAbrirSubir"><i class="fa-solid fa-plus"></i> Subir combinación</button>
+    </div>
+    <div class="cb-grid" id="cbGrid"></div>
+    <p class="cb-vacio" id="cbVacio" hidden></p>
+</section>
+ 
+<!-- ══ FOOTER ════════════════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <p class="footer-logo">GUARIDA <span>DRACONICA</span></p>
+            <p class="footer-slogan">Tu portal de noticias, torneos y eventos gamer.</p>
+            <div class="footer-redes">
+                <a href="https://www.facebook.com/share/g/1F5JUXiEAT/" class="footer-red"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://discord.gg/a877AMgH6" class="footer-red"><i class="fa-brands fa-discord"></i></a>
+                <a href="https://www.facebook.com/share/g/1JA7L7tTZp/" class="footer-red"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://chat.whatsapp.com/E2L1P5HkYa9Aog9ZKnJuWw?s=cl&p=a&iam=2" class="footer-red"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Secciones</h4>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="noticias.html">Draconica Clan</a></li>
+                <li><a href="eventos.html">Eventos</a></li>
+                <li><a href="torneos.html">Torneos</a></li>
+                <li><a href="ranking.html">Ranking de Duelos</a></li>
+                <li><a href="tierlist.html">Tier list</a></li>
+            <li><a href="peliculas.html">Películas</a></li>
+            <li><a href="combinaciones.html">Combinaciones</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Cuenta</h4>
+            <ul>
+                <li><a href="registro.html">Registrarse</a></li>
+                <li><a href="login.html">Iniciar Sesión</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 GUARIDA DRACONICA — Todos los derechos reservados</p>
+    </div>
+</footer>
+ 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script src="script.js"></script>
+
+<script>
+(function () {
+    'use strict';
+    const sb = window.sb;
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const nl = t => esc(t).replace(/\n/g, '<br>');
+    const fecha = iso => new Date(iso).toLocaleDateString('es', { dateStyle: 'medium' });
+    const aviso = m => (window.Toast ? window.Toast(m) : alert(m));
+    let yo = null, combos = [], comboAbierto = null;
+
+    const urlFoto = p => sb.storage.from('combos').getPublicUrl(p).data.publicUrl;
+    function ytId(u) {
+        const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i.exec(u || '');
+        return m ? m[1] : '';
+    }
+    const httpsOk = u => /^https:\/\/[^\s]+$/i.test(u || '');
+
+    /* ---------- Combinaciones ---------- */
+    async function cargar() {
+        const { data, error } = await sb.from('combos_miembros').select('*').order('creado_en', { ascending: false }).limit(150);
+        if (error) { console.error(error); pintarVacio('No se pudieron cargar las combinaciones. ¿Ya se ejecutó supabase-combinaciones.sql?'); return; }
+        combos = data || [];
+        const clases = [...new Set(combos.map(c => c.clase))].sort((a, b) => a.localeCompare(b));
+        const sel = $('cbFiltroClase'), previo = sel.value;
+        sel.innerHTML = '<option value="">Todas las clases</option>' + clases.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        sel.value = clases.includes(previo) ? previo : '';
+        $('cbClases').innerHTML = clases.map(c => `<option value="${esc(c)}">`).join('');
+        pintar();
+    }
+    function pintarVacio(msg) { $('cbGrid').innerHTML = ''; $('cbVacio').hidden = false; $('cbVacio').textContent = msg; }
+    function pintar() {
+        const q = $('cbBuscar').value.trim().toLowerCase(), cl = $('cbFiltroClase').value;
+        const lista = combos.filter(c => (!cl || c.clase === cl) && (!q || [c.nombre, c.trajes, c.usuario, c.clase].join(' ').toLowerCase().includes(q)));
+        if (!lista.length) { pintarVacio(combos.length ? 'Ninguna combinación coincide con tu búsqueda.' : 'Todavía no hay combinaciones. ¡Sé el primero en subir la tuya!'); return; }
+        $('cbVacio').hidden = true;
+        $('cbGrid').innerHTML = lista.map(c => {
+            const yt = ytId(c.video_url);
+            const video = yt ? `<button type="button" class="cb-btn" data-a="video" data-id="${esc(c.id)}"><i class="fa-solid fa-circle-play"></i> Ver video</button>`
+                : httpsOk(c.video_url) ? `<a class="cb-btn" href="${esc(c.video_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-play"></i> Ver video</a>` : '';
+            const mio = yo && yo.id === c.usuario_id;
+            return `<article class="cb-card" data-card="${esc(c.id)}">
+                <img class="cb-foto" src="${esc(urlFoto(c.imagen_path))}" alt="${esc(c.nombre)}" loading="lazy" data-a="zoom" data-id="${esc(c.id)}">
+                <div class="cb-cuerpo">
+                    <span class="cb-clase">${esc(c.clase)}</span>
+                    <h4>${esc(c.nombre)}</h4>
+                    <p class="cb-trajes"><b>Trajes:</b> ${esc(c.trajes)}</p>
+                    <span class="cb-autor">por <b>${esc(c.usuario)}</b> · ${fecha(c.creado_en)}</span>
+                    <div class="cb-acc">${video}
+                        <button type="button" class="cb-btn fuerte" data-a="foro" data-id="${esc(c.id)}"><i class="fa-solid fa-comments"></i> Foro</button>
+                        ${mio ? `<button type="button" class="cb-btn" data-a="borrar" data-id="${esc(c.id)}">Eliminar</button>` : ''}
+                    </div></div></article>`;
+        }).join('');
+    }
+
+    async function alClicGrid(e) {
+        const b = e.target.closest('[data-a]'); if (!b) return;
+        const c = combos.find(x => x.id === b.dataset.id); if (!c) return;
+        const a = b.dataset.a;
+        if (a === 'zoom') { $('cbZoomImg').src = urlFoto(c.imagen_path); $('cbZoom').classList.add('abierto'); }
+        else if (a === 'foro') abrirForo(c);
+        else if (a === 'video') {
+            const yt = ytId(c.video_url); if (!yt) return;
+            const acc = b.closest('.cb-acc');
+            const caja = document.createElement('div'); caja.className = 'cb-video';
+            caja.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1" title="Video de ${esc(c.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+            acc.parentNode.insertBefore(caja, acc); b.remove();
+        }
+        else if (a === 'borrar') {
+            if (!confirm('¿Eliminar tu combinación «' + c.nombre + '»? También se borran sus comentarios.')) return;
+            await sb.storage.from('combos').remove([c.imagen_path]);
+            const { data, error } = await sb.from('combos_miembros').delete().eq('id', c.id).select();
+            if (error || !data.length) { aviso('No se pudo eliminar.'); return; }
+            aviso('Combinación eliminada.'); cargar();
+        }
+    }
+
+    /* ---------- Subir ---------- */
+    function abrirSubir() {
+        if (!yo) { aviso('Inicia sesión para subir tu combinación.'); const m = $('modalOverlay'); if (m) m.classList.add('abierto'); else window.location.href = 'login.html'; return; }
+        $('cbError').textContent = ''; $('cbSubirModal').classList.add('abierto');
+    }
+    const cerrarSubir = () => $('cbSubirModal').classList.remove('abierto');
+    function vistaPrevia() {
+        const f = $('cbFoto').files[0], img = $('cbPrev');
+        if (!f) { img.style.display = 'none'; return; }
+        img.src = URL.createObjectURL(f); img.style.display = 'block';
+    }
+    async function publicar(ev) {
+        ev.preventDefault();
+        const nombre = $('cbNombre').value.trim().replace(/\s+/g, ' '), clase = $('cbClase').value.trim().replace(/\s+/g, ' ');
+        const trajes = $('cbTrajes').value.trim().replace(/\s+/g, ' '), video = $('cbVideo').value.trim(), f = $('cbFoto').files[0];
+        const err = m => { $('cbError').textContent = m; };
+        if (nombre.length < 2) return err('Escribe el nombre de la combinación (mínimo 2 letras).');
+        if (clase.length < 2) return err('Escribe la clase.');
+        if (trajes.length < 2) return err('Escribe el nombre de los trajes.');
+        if (!f) return err('Elige la captura de tu combinación.');
+        if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return err('La captura debe ser JPG, PNG, WEBP o GIF.');
+        if (f.size > 5 * 1024 * 1024) return err('La imagen pesa más de 5 MB. Redúcela e inténtalo otra vez.');
+        if (video && !httpsOk(video)) return err('El enlace del video debe empezar con https://');
+        const btn = $('cbEnviar'); btn.disabled = true; btn.textContent = 'Publicando…'; err('');
+        const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[f.type];
+        const ruta = yo.id + '/' + crypto.randomUUID() + '.' + ext;
+        try {
+            const sube = await sb.storage.from('combos').upload(ruta, f, { contentType: f.type, cacheControl: '3600' });
+            if (sube.error) throw sube.error;
+            const { error } = await sb.from('combos_miembros').insert({ nombre, clase, trajes, video_url: video || null, imagen_path: ruta });
+            if (error) { await sb.storage.from('combos').remove([ruta]); throw error; }
+            $('cbForm').reset(); $('cbPrev').style.display = 'none'; cerrarSubir(); aviso('✔ Combinación publicada.'); cargar();
+        } catch (e) {
+            console.error(e);
+            err('No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.');
+        } finally { btn.disabled = false; btn.textContent = 'Publicar combinación'; }
+    }
+
+    /* ---------- Foro ---------- */
+    async function abrirForo(c) {
+        comboAbierto = c; $('cbForoTitulo').textContent = c.nombre; $('cbComError').textContent = ''; $('cbComTexto').value = '';
+        $('cbComForm').hidden = !yo; $('cbComLogin').hidden = !!yo;
+        $('cbForoModal').classList.add('abierto'); await cargarComentarios();
+    }
+    const cerrarForo = () => { $('cbForoModal').classList.remove('abierto'); comboAbierto = null; };
+    async function cargarComentarios() {
+        if (!comboAbierto) return;
+        const id = comboAbierto.id;
+        $('cbComentarios').innerHTML = '<p class="cb-ayuda">Cargando…</p>';
+        const { data, error } = await sb.from('foro_comentarios').select('*').eq('combo_id', id).order('creado_en', { ascending: true });
+        if (!comboAbierto || comboAbierto.id !== id) return;
+        if (error) { $('cbComentarios').innerHTML = '<p class="cb-ayuda">No se pudieron cargar los comentarios.</p>'; return; }
+        $('cbComentarios').innerHTML = data.length ? data.map(m => `<div class="cb-com"><div class="cb-com-cab"><b>${esc(m.usuario)}</b><span>${fecha(m.creado_en)}</span>
+            ${yo && yo.id === m.usuario_id ? `<button type="button" data-borrar="${esc(m.id)}">Eliminar</button>` : ''}</div><p>${nl(m.texto)}</p></div>`).join('')
+            : '<p class="cb-ayuda">Todavía no hay comentarios. ¡Escribe el primero!</p>';
+        $('cbComentarios').scrollTop = $('cbComentarios').scrollHeight;
+    }
+    async function comentar(ev) {
+        ev.preventDefault();
+        const texto = $('cbComTexto').value.trim();
+        if (!yo) { $('cbComError').textContent = 'Inicia sesión para comentar.'; return; }
+        if (!texto) { $('cbComError').textContent = 'Escribe algo antes de enviar.'; return; }
+        $('cbComEnviar').disabled = true; $('cbComError').textContent = '';
+        const { error } = await sb.from('foro_comentarios').insert({ combo_id: comboAbierto.id, texto });
+        $('cbComEnviar').disabled = false;
+        if (error) { console.error(error); $('cbComError').textContent = 'No se pudo enviar el comentario.'; return; }
+        $('cbComTexto').value = ''; cargarComentarios();
+    }
+    async function borrarComentario(e) {
+        const b = e.target.closest('[data-borrar]'); if (!b) return;
+        if (!confirm('¿Eliminar tu comentario?')) return;
+        const { data, error } = await sb.from('foro_comentarios').delete().eq('id', b.dataset.borrar).select();
+        if (error || !data.length) { aviso('No se pudo eliminar.'); return; }
+        cargarComentarios();
+    }
+
+    /* ---------- Arranque ---------- */
+    async function sesion() {
+        const { data } = await sb.auth.getSession();
+        const u = data.session && data.session.user;
+        const nuevo = u ? { id: u.id } : null;
+        const cambio = (yo && yo.id) !== (nuevo && nuevo.id);
+        yo = nuevo;
+        if (cambio) { pintar(); if (comboAbierto) { $('cbComForm').hidden = !yo; $('cbComLogin').hidden = !!yo; cargarComentarios(); } }
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!sb) { pintarVacio('No se pudo conectar con el servidor.'); return; }
+        $('cbGrid').addEventListener('click', alClicGrid);
+        $('cbBuscar').addEventListener('input', pintar); $('cbFiltroClase').addEventListener('change', pintar);
+        $('cbAbrirSubir').addEventListener('click', abrirSubir);
+        $('cbSubirCerrar').addEventListener('click', cerrarSubir);
+        $('cbSubirModal').addEventListener('click', e => { if (e.target === $('cbSubirModal')) cerrarSubir(); });
+        $('cbFoto').addEventListener('change', vistaPrevia);
+        $('cbForm').addEventListener('submit', publicar);
+        $('cbForoCerrar').addEventListener('click', cerrarForo);
+        $('cbForoModal').addEventListener('click', e => { if (e.target === $('cbForoModal')) cerrarForo(); });
+        $('cbComForm').addEventListener('submit', comentar);
+        $('cbComentarios').addEventListener('click', borrarComentario);
+        $('cbZoom').addEventListener('click', () => $('cbZoom').classList.remove('abierto'));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarSubir(); cerrarForo(); $('cbZoom').classList.remove('abierto'); } });
+        await sesion(); cargar();
+        sb.auth.onAuthStateChange(() => setTimeout(sesion, 0));
+    });
+})();
+</script>
+</body>
+</html>
