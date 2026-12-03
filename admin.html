@@ -96,6 +96,7 @@
         <button class="filtro-btn" data-tab="galeria"><i class="fa-solid fa-images"></i> Galería</button>
         <button class="filtro-btn" data-tab="usuarios"><i class="fa-solid fa-users"></i> Usuarios y admins</button>
         <button class="filtro-btn" data-tab="rangos"><i class="fa-solid fa-medal"></i> Rangos</button>
+        <button class="filtro-btn" data-tab="foro"><i class="fa-solid fa-comments"></i> Foro</button>
         <button class="filtro-btn" data-tab="inscritos"><i class="fa-solid fa-flag-checkered"></i> Inscritos</button>
         <a class="filtro-btn" href="guarida_draconica_panel_de_torneo_especial.html" id="btnPanelTorneos" style="text-decoration:none"><i class="fa-solid fa-sitemap"></i> Panel de control de torneos</a>
     </div>
@@ -238,6 +239,15 @@
         <div class="gal-grid" id="galGrid"></div>
     </section>
 
+    <section id="tab-foro" style="display:none">
+        <p class="vacio" style="text-align:left;padding:0 0 14px">Moderación de la página <b>Combinaciones</b>: aquí ves los comentarios del foro con la cuenta de quien los escribió y puedes borrarlos. También puedes quitar combinaciones subidas por miembros (se borran con su foto y sus comentarios).</p>
+        <h3 style="margin:6px 0 12px;font-family:'Orbitron',sans-serif;font-size:16px">Comentarios del foro</h3>
+        <div class="barra"><input id="qForo" type="search" placeholder="Buscar por cuenta, combinación o texto" aria-label="Buscar comentarios"></div>
+        <div id="listaForo"></div>
+        <h3 style="margin:26px 0 12px;font-family:'Orbitron',sans-serif;font-size:16px">Combinaciones de miembros</h3>
+        <div id="listaCombosMiembros"></div>
+    </section>
+
     <section id="tab-inscritos" style="display:none">
         <p class="vacio" style="text-align:left;padding:0 0 14px">Personas inscritas en cada torneo, con el apodo que eligieron. Para cerrar las inscripciones de un torneo, cambia su estado en <b>Contenido → Torneos</b>.</p>
         <div id="listaInscritos"></div>
@@ -285,7 +295,7 @@
 const sb = window.sb;
 const $ = id => document.getElementById(id);
 const toast = m => window.Toast(m);
-const S = { user: null, rol: null, perfiles: [], admins: [], jugadores: [], jc: [], dc: [], compError: false, qjc: '', duelos: [], objetos: [], contenido: [], textos: [], galeria: [], rangos: [], inscritos: [], car: 'todas', qg: '', sel: new Set(), elegida: null, elegidaObj: null, picker: null, cont: { sec: 'noticias', edit: null }, qj: '', filtro: 'pendientes', q: '', qu: '' };
+const S = { user: null, rol: null, perfiles: [], admins: [], jugadores: [], cm: [], fc: [], foroError: false, qf: '', jc: [], dc: [], compError: false, qjc: '', duelos: [], objetos: [], contenido: [], textos: [], galeria: [], rangos: [], inscritos: [], car: 'todas', qg: '', sel: new Set(), elegida: null, elegidaObj: null, picker: null, cont: { sec: 'noticias', edit: null }, qj: '', filtro: 'pendientes', q: '', qu: '' };
 
 /* ---------- Utilidades ---------- */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -322,7 +332,7 @@ async function salir() { await sb.auth.signOut(); }
 
 /* ---------- Carga de datos ---------- */
 async function cargarTodo() {
-    const [p, a, jg, du, ob, ct, tx, ga, rg, ins, jc, dc] = await Promise.all([
+    const [p, a, jg, du, ob, ct, tx, ga, rg, ins, jc, dc, cm, fc] = await Promise.all([
         sb.from('perfiles').select('id, usuario, creado_en, rango').order('creado_en', { ascending: false }),
         sb.from('admins').select('user_id, rol'),
         sb.from('jugadores').select('*').order('elo', { ascending: false }),
@@ -334,8 +344,11 @@ async function cargarTodo() {
         sb.from('rangos').select('*').order('orden'),
         sb.from('inscripciones').select('id, creado_en, torneo_id, perfiles(usuario, apodo), contenido(titulo)').order('creado_en', { ascending: false }),
         sb.from('jugadores_comp').select('*').order('elo', { ascending: false }),
-        sb.from('duelos_comp').select('*').order('jugado_en', { ascending: false }).limit(200)
+        sb.from('duelos_comp').select('*').order('jugado_en', { ascending: false }).limit(200),
+        sb.from('combos_miembros').select('*').order('creado_en', { ascending: false }).limit(200),
+        sb.from('foro_comentarios').select('*').order('creado_en', { ascending: false }).limit(300)
     ]);
+    S.foroError = !!(cm.error || fc.error); S.cm = cm.data || []; S.fc = fc.data || [];
     S.compError = !!(jc.error || dc.error);
     if (p.error || a.error || jg.error || du.error || ob.error || ct.error || tx.error || ga.error || rg.error || ins.error) toast('Algunos datos no cargaron. ¿Ejecutaste supabase-admin.sql y supabase-elo.sql?');
     S.perfiles = p.data || []; S.admins = a.data || []; S.jugadores = jg.data || []; S.duelos = du.data || []; S.objetos = ob.data || []; S.contenido = ct.data || []; S.textos = tx.data || []; S.galeria = ga.data || []; S.rangos = rg.data || []; S.inscritos = ins.data || []; S.jc = jc.data || []; S.dc = dc.data || [];
@@ -482,6 +495,41 @@ async function guardarComboC(e) {
     toast('Combinación guardada.'); await cargarTodo();
 }
 
+
+
+/* ---------- Foro de combinaciones: moderación ---------- */
+function pintarForo() {
+    const nombreCombo = id => { const c = S.cm.find(x => x.id === id); return c ? c.nombre : '(combinación eliminada)'; };
+    const q = S.qf.trim().toLowerCase();
+    const filas = S.fc.filter(m => !q || [m.usuario, nombreCombo(m.combo_id), m.texto].join(' ').toLowerCase().includes(q));
+    $('listaForo').innerHTML = filas.map(m => `<div class="fila sin-img"><div>
+        <h4>${esc(m.usuario)} <small style="color:#888;font-weight:400">en «${esc(nombreCombo(m.combo_id))}»</small></h4>
+        <small>${fecha(m.creado_en)}</small><p style="margin:6px 0 0;overflow-wrap:anywhere">${esc(m.texto)}</p></div>
+        <div class="acc"><button class="btn-gamer" data-a="fc-borrar" data-id="${m.id}">Borrar comentario</button></div></div>`).join('')
+        || (S.foroError ? '<p class="vacio">No se pudo leer el foro. Ejecuta <b>supabase-combinaciones.sql</b> en Supabase.</p>'
+                        : '<p class="vacio">No hay comentarios.</p>');
+    $('listaCombosMiembros').innerHTML = S.cm.map(c => `<div class="fila sin-img"><div>
+        <h4>${esc(c.nombre)} <span class="tag cl">${esc(c.clase)}</span></h4>
+        <small>por ${esc(c.usuario)} · ${fecha(c.creado_en)} · trajes: ${esc(c.trajes)}</small></div>
+        <div class="acc"><button class="btn-gamer" data-a="cm-borrar" data-id="${c.id}">Eliminar combinación</button></div></div>`).join('')
+        || '<p class="vacio">Todavía no hay combinaciones de miembros.</p>';
+}
+async function borrarComentarioForo(id) {
+    const m = S.fc.find(x => x.id === id); if (!m) return;
+    if (!confirm(`¿Borrar el comentario de ${m.usuario}?`)) return;
+    const { data, error } = await sb.from('foro_comentarios').delete().eq('id', id).select();
+    if (error || !data.length) { toast('No se pudo borrar el comentario.'); return; }
+    S.fc = S.fc.filter(x => x.id !== id); pintarForo(); toast('Comentario borrado.');
+}
+async function borrarComboMiembro(id) {
+    const c = S.cm.find(x => x.id === id); if (!c) return;
+    if (!confirm(`¿Eliminar la combinación «${c.nombre}» de ${c.usuario}? Se borran su foto y todos sus comentarios.`)) return;
+    await sb.storage.from('combos').remove([c.imagen_path]);
+    if (c.video_path) await sb.storage.from('combos-video').remove([c.video_path]);
+    const { data, error } = await sb.from('combos_miembros').delete().eq('id', id).select();
+    if (error || !data.length) { toast('No se pudo eliminar.'); return; }
+    S.cm = S.cm.filter(x => x.id !== id); S.fc = S.fc.filter(x => x.combo_id !== id); pintarForo(); toast('Combinación eliminada.');
+}
 
 function nombreJ(id) { const j = S.jugadores.find(x => x.id === id); return j ? j.nombre : '¿?'; }
 function pintarDuelos() {
@@ -893,7 +941,7 @@ async function asignarRango(id, orden) {
     const { error } = await sb.rpc('asignar_rango', { p_usuario: id, p_rango: orden });
     if (error) { console.error(error); toast('No se pudo cambiar el rango.'); return cargarTodo(); }
     const p = S.perfiles.find(x => x.id === id); if (p) p.rango = orden;
-    toast('Rango actualizado.'); pintarUsuarios(); pintarRangos();
+    toast('Rango actualizado.'); pintarForo(); pintarUsuarios(); pintarRangos();
 }
 function pintarRangos() {
     const n = o => S.perfiles.filter(p => (p.rango || 1) === o).length;
@@ -946,6 +994,8 @@ async function cambiarAdmin(userId, hacer) {
 async function manejarAccion(a, id) {
     if (a === 'jc-renombrar') return renombrarJugadorC(id);
     else if (a === 'jc-borrar') return borrarJugadorC(id);
+    else if (a === 'fc-borrar') return borrarComentarioForo(id);
+    else if (a === 'cm-borrar') return borrarComboMiembro(id);
     else if (a === 'dc-anular') return anularDueloC(id);
     else if (a === 'anular-duelo') return anularDuelo(id);
     else if (a === 'renombrar-jug') return renombrarJugador(id);
@@ -981,6 +1031,7 @@ function bind() {
     $('btnAddJc').addEventListener('click', agregarJugadorC);
     $('qJc').addEventListener('input', e => { S.qjc = e.target.value; pintarComp(); });
     $('formDueloC').addEventListener('submit', registrarDueloC);
+    $('qForo').addEventListener('input', e => { S.qf = e.target.value; pintarForo(); });
     $('selCA').addEventListener('change', actualizarGanadorC); $('selCB').addEventListener('change', actualizarGanadorC);
     $('formComboC').addEventListener('submit', guardarComboC);
     $('ccJug').addEventListener('change', cargarComboJugadorC);
@@ -1007,7 +1058,7 @@ function bind() {
         const t = e.target.closest('[data-tab], [data-sec], [data-a]');
         if (!t) return;
         if (t.dataset.tab) {
-            ['elo', 'duelos', 'compet', 'combos', 'contenido', 'galeria', 'rangos', 'inscritos', 'usuarios'].forEach(n => mostrar($('tab-' + n), n === t.dataset.tab));
+            ['elo', 'duelos', 'compet', 'combos', 'contenido', 'galeria', 'rangos', 'inscritos', 'foro', 'usuarios'].forEach(n => mostrar($('tab-' + n), n === t.dataset.tab));
             return activar('tabs', 'tab', t.dataset.tab);
         }
         if (t.dataset.sec) { S.cont.sec = t.dataset.sec; S.cont.edit = null; return pintarFormCont(); }
