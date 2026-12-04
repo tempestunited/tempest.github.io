@@ -98,6 +98,7 @@
             <li><a href="ranking.html">Ranking de duelos</a></li>
             <li><a href="ranking-competitivo.html">Ranking competitivo</a></li>
             <li><a href="tierlist.html">Tier list</a></li>
+            <li><a href="peliculas.html">Películas</a></li>
             <li><a href="combinaciones.html" class="active">Combinaciones</a></li>
         </ul>
     </nav>
@@ -124,9 +125,12 @@
             <input type="file" id="cbFoto" accept="image/png,image/jpeg,image/webp,image/gif">
             <span class="cb-ayuda">Imagen JPG, PNG, WEBP o GIF de máximo 5 MB.</span>
             <img class="cb-prev" id="cbPrev" alt="Vista previa"></div>
-        <div class="cb-campo"><label for="cbVideo">VIDEO JUGANDO CON LA COMBINACIÓN (OPCIONAL)</label>
+        <div class="cb-campo"><label for="cbVideoUrl">VIDEO JUGANDO CON LA COMBINACIÓN (OPCIONAL)</label>
+            <input type="url" id="cbVideoUrl" maxlength="300" placeholder="Enlace del video: https://www.youtube.com/watch?v=…">
+            <span class="cb-ayuda">Pega el enlace de tu video (YouTube u otra web con https).</span></div>
+        <div class="cb-campo"><label for="cbVideo">…O SUBE EL VIDEO COMO ARCHIVO</label>
             <input type="file" id="cbVideo" accept="video/mp4,video/webm,video/quicktime">
-            <span class="cb-ayuda">Archivo MP4, WEBM o MOV de máximo 200 MB (el límite real depende del plan de Supabase).</span></div>
+            <span class="cb-ayuda">MP4, WEBM o MOV de hasta 2 GB. Usa solo una opción: enlace o archivo. Los videos pesados tardan en subir: no cierres la página.</span></div>
         <div class="cb-prog" id="cbProg"><div><i id="cbProgBarra"></i></div><small id="cbProgTxt"></small></div>
         <p class="cb-error" id="cbError" role="alert"></p>
         <button type="submit" class="cb-btn fuerte" id="cbEnviar" style="width:100%;justify-content:center;padding:12px">Publicar combinación</button>
@@ -191,6 +195,7 @@
                 <li><a href="torneos.html">Torneos</a></li>
                 <li><a href="ranking.html">Ranking de Duelos</a></li>
                 <li><a href="tierlist.html">Tier list</a></li>
+            <li><a href="peliculas.html">Películas</a></li>
             <li><a href="combinaciones.html">Combinaciones</a></li>
             </ul>
         </div>
@@ -306,7 +311,7 @@
         if (!f) { img.style.display = 'none'; return; }
         img.src = URL.createObjectURL(f); img.style.display = 'block';
     }
-    const MAX_VIDEO = 200 * 1024 * 1024;
+    const MAX_VIDEO = 2 * 1024 * 1024 * 1024;
     async function subirVideo(ruta, archivo, alProgreso) {
         const { data } = await sb.auth.getSession();
         const token = data.session && data.session.access_token;
@@ -345,7 +350,7 @@
     async function publicar(ev) {
         ev.preventDefault();
         const nombre = $('cbNombre').value.trim().replace(/\s+/g, ' '), clase = $('cbClase').value.trim().replace(/\s+/g, ' ');
-        const trajes = $('cbTrajes').value.trim().replace(/\s+/g, ' '), f = $('cbFoto').files[0], v = $('cbVideo').files[0];
+        const trajes = $('cbTrajes').value.trim().replace(/\s+/g, ' '), f = $('cbFoto').files[0], v = $('cbVideo').files[0], vu = $('cbVideoUrl').value.trim();
         const err = m => { $('cbError').textContent = m; };
         if (nombre.length < 2) return err('Escribe el nombre de la combinación (mínimo 2 letras).');
         if (clase.length < 2) return err('Escribe la clase.');
@@ -353,8 +358,10 @@
         if (!f) return err('Elige la captura de tu combinación.');
         if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return err('La captura debe ser JPG, PNG, WEBP o GIF.');
         if (f.size > 5 * 1024 * 1024) return err('La imagen pesa más de 5 MB. Redúcela e inténtalo otra vez.');
+        if (vu && !httpsOk(vu)) return err('El enlace del video debe empezar con https://');
+        if (vu && v) return err('Elige solo una opción para el video: enlace o archivo.');
         if (v && !/^video\/(mp4|webm|quicktime)$/.test(v.type)) return err('El video debe ser MP4, WEBM o MOV.');
-        if (v && v.size > MAX_VIDEO) return err('El video pesa más de 200 MB. Comprímelo e inténtalo otra vez.');
+        if (v && v.size > MAX_VIDEO) return err('El video pesa más de 2 GB. Comprímelo e inténtalo otra vez.');
         const btn = $('cbEnviar'); btn.disabled = true; btn.textContent = 'Publicando…'; err('');
         const extI = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[f.type];
         const extV = v ? { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }[v.type] : '';
@@ -369,7 +376,7 @@
                 await subirVideo(rutaV, v, p => { $('cbProgBarra').style.width = Math.round(p * 100) + '%'; $('cbProgTxt').textContent = 'Subiendo video… ' + Math.round(p * 100) + '%'; });
                 subioV = true;
             }
-            const { error } = await sb.from('combos_miembros').insert({ nombre, clase, trajes, imagen_path: rutaI, video_path: rutaV });
+            const { error } = await sb.from('combos_miembros').insert({ nombre, clase, trajes, imagen_path: rutaI, video_path: rutaV, video_url: vu || null });
             if (error) throw error;
             $('cbForm').reset(); $('cbPrev').style.display = 'none'; cerrarSubir(); aviso('✔ Combinación publicada.'); cargar();
         } catch (e) {
